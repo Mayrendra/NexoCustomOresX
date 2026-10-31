@@ -43,6 +43,10 @@ public class SecurityProtectionListener implements Listener {
         playerPlacedOres.remove(loc);
     }
 
+    public static void clearTrackedPlacements() {
+        playerPlacedOres.clear();
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onOrePlace(BlockPlaceEvent event) {
         Block block = event.getBlockPlaced();

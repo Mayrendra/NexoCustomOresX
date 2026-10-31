@@ -27,7 +27,7 @@ public class DatabaseManager {
         this.logger = plugin.getLogger();
     }
 
-    public void initialize(FileConfiguration mysqlConfig) {
+    public synchronized void initialize(FileConfiguration mysqlConfig) {
         String type = mysqlConfig.getString("storage.type", "SQLITE").toUpperCase();
 
         try {
@@ -39,7 +39,8 @@ public class DatabaseManager {
                 String password = mysqlConfig.getString("mysql.password", "");
                 boolean ssl = mysqlConfig.getBoolean("mysql.ssl", false);
 
-                String url = "jdbc:mysql://" + host + ":" + port + "/" + database + "?useSSL=" + ssl + "&autoReconnect=true&characterEncoding=utf8";
+                String url = "jdbc:mysql://" + host + ":" + port + "/" + database
+                        + "?useSSL=" + ssl + "&autoReconnect=true&characterEncoding=utf8&connectTimeout=3000&socketTimeout=5000";
                 Class.forName("com.mysql.cj.jdbc.Driver");
                 this.connection = DriverManager.getConnection(url, username, password);
                 this.isMySQL = true;
@@ -132,7 +133,7 @@ public class DatabaseManager {
         return connection;
     }
 
-    public void close() {
+    public synchronized void close() {
         try {
             if (connection != null && !connection.isClosed()) {
                 connection.close();

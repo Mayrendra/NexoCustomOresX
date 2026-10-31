@@ -18,7 +18,7 @@ public class OreConfigManager {
     private final NexoCustomOresX plugin;
     private final File oresConfigFile;
     private FileConfiguration oresConfig;
-    private final Map<String, OreDefinition> oreDefinitions = new LinkedHashMap<>();
+    private volatile Map<String, OreDefinition> oreDefinitions = Map.of();
 
     public OreConfigManager(NexoCustomOresX plugin) {
         this.plugin = plugin;
@@ -34,7 +34,7 @@ public class OreConfigManager {
             plugin.saveResource("ores.yml", false);
         }
         oresConfig = YamlConfiguration.loadConfiguration(oresConfigFile);
-        oreDefinitions.clear();
+        Map<String, OreDefinition> loadedDefinitions = new LinkedHashMap<>();
 
         // Accept both the plugin's legacy {ores: ...} format and the Nexo item
         // format shipped with this project, where item IDs are top-level keys.
@@ -63,7 +63,10 @@ public class OreConfigManager {
 
                 // Mining
                 double hardness = oreSec.getDouble(miningPath + ".hardness", 3.0);
-                String requiredToolTier = oreSec.getString(nexoFormat ? miningPath + ".minimum_tool_tier" : miningPath + ".required_tool_tier", "IRON").toUpperCase(Locale.ROOT);
+                String requiredToolTier = oreSec.getString(
+                        nexoFormat ? miningPath + ".minimum_tool_tier" : miningPath + ".required_tool_tier",
+                        oreSec.getString(nexoFormat ? miningPath + ".drop.minimal_type" : miningPath + ".drop.minimum_tool_tier", "IRON")
+                ).toUpperCase(Locale.ROOT);
                 int xpMin = oreSec.getInt("mining.xp_min", 1);
                 int xpMax = oreSec.getInt("mining.xp_max", 3);
 
@@ -94,12 +97,13 @@ public class OreConfigManager {
                         hardness, requiredToolTier, xpMin, xpMax, soundEffect, particleEffect,
                         weaponType, weaponId, weaponTier, gemType, gemCategory, materialDrop);
 
-                oreDefinitions.put(key.toLowerCase(Locale.ROOT), def);
+                loadedDefinitions.put(key.toLowerCase(Locale.ROOT), def);
                 // Also map variations
-                oreDefinitions.put(key.toLowerCase(Locale.ROOT) + "_ore", def);
-                oreDefinitions.put(key.toLowerCase(Locale.ROOT) + "_deepslate_ore", def);
+                loadedDefinitions.put(key.toLowerCase(Locale.ROOT) + "_ore", def);
+                loadedDefinitions.put(key.toLowerCase(Locale.ROOT) + "_deepslate_ore", def);
             }
         }
+        oreDefinitions = Collections.unmodifiableMap(loadedDefinitions);
         plugin.getLogger().info("[OreConfigManager] Loaded " + (oreDefinitions.size() / 3) + " custom ore settings from ores.yml.");
     }
 

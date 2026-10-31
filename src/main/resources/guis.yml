@@ -1,0 +1,44 @@
+# UI appearance and Nexo icon mapping. Icons fall back to their vanilla materials if Nexo is absent.
+titles:
+  dashboard: '<gradient:#50E6D2:#93F4D0><bold>Your Profile [!]</bold></gradient>'
+  encyclopedia: '<gradient:#42D9CB:#E2C078><bold>◈ NexoCustomOresX ◈ Ores Encyclopedia</bold></gradient>'
+  worlds: '<gradient:#33D9D1:#6DB8E5><bold>◈ NexoCustomOresX ◈ 24H Worlds Gateway</bold></gradient>'
+  themes: '<gradient:#57D8C9:#D9B46A><bold>◈ NexoCustomOresX ◈ In-Game Design Studio</bold></gradient>'
+  language: '<gradient:#48CFC6:#A5E0D6><bold>◈ NexoCustomOresX ◈ Polyglot Voice Hub</bold></gradient>'
+  operator: '<gradient:#4DCFC7:#D9A05D><bold>◈ NexoCustomOresX ◈ Operator Center</bold></gradient>'
+
+palette:
+  primary: '#45D6C5'
+  secondary: '#D79A58'
+  dark: '#10243A'
+  accent: '#A6E8DD'
+
+icons:
+  profile: { nexo_item: 'nexo_ui_profile', fallback: 'PLAYER_HEAD' }
+  wiki: { nexo_item: 'nexo_ui_wiki', fallback: 'BOOK' }
+  worlds: { nexo_item: 'nexo_ui_worlds', fallback: 'COMPASS' }
+  theme: { nexo_item: 'nexo_ui_theme', fallback: 'PRISMARINE_CRYSTALS' }
+  language: { nexo_item: 'nexo_ui_language', fallback: 'WRITABLE_BOOK' }
+  operator: { nexo_item: 'nexo_ui_operator', fallback: 'CONDUIT' }
+  antivirus: { nexo_item: 'nexo_ui_antivirus', fallback: 'SHIELD' }
+  scan: { nexo_item: 'nexo_ui_scan', fallback: 'SPYGLASS' }
+  cycle: { nexo_item: 'nexo_ui_cycle', fallback: 'CLOCK' }
+  rollback: { nexo_item: 'nexo_ui_rollback', fallback: 'CHEST' }
+  reload: { nexo_item: 'nexo_ui_reload', fallback: 'REDSTONE' }
+  close: { nexo_item: 'nexo_ui_close', fallback: 'BARRIER' }
+  back: { nexo_item: 'nexo_ui_back', fallback: 'ARROW' }
+  aurium: { nexo_item: 'nexo_ui_aurium', fallback: 'RAW_GOLD' }
+  sunstone: { nexo_item: 'nexo_ui_sunstone', fallback: 'FIRE_CHARGE' }
+  moonstone: { nexo_item: 'nexo_ui_moonstone', fallback: 'AMETHYST_SHARD' }
+  frostite: { nexo_item: 'nexo_ui_frostite', fallback: 'BLUE_ICE' }
+  voidite: { nexo_item: 'nexo_ui_voidite', fallback: 'CRYING_OBSIDIAN' }
+  panel_tl: { nexo_item: 'nexo_ui_panel_tl', fallback: 'CYAN_STAINED_GLASS_PANE' }
+  panel_top: { nexo_item: 'nexo_ui_panel_top', fallback: 'CYAN_STAINED_GLASS_PANE' }
+  panel_tr: { nexo_item: 'nexo_ui_panel_tr', fallback: 'CYAN_STAINED_GLASS_PANE' }
+  panel_left: { nexo_item: 'nexo_ui_panel_left', fallback: 'CYAN_STAINED_GLASS_PANE' }
+  panel_center: { nexo_item: 'nexo_ui_panel_center', fallback: 'CYAN_STAINED_GLASS_PANE' }
+  panel_right: { nexo_item: 'nexo_ui_panel_right', fallback: 'CYAN_STAINED_GLASS_PANE' }
+  panel_bl: { nexo_item: 'nexo_ui_panel_bl', fallback: 'CYAN_STAINED_GLASS_PANE' }
+  panel_bottom: { nexo_item: 'nexo_ui_panel_bottom', fallback: 'CYAN_STAINED_GLASS_PANE' }
+  panel_br: { nexo_item: 'nexo_ui_panel_br', fallback: 'CYAN_STAINED_GLASS_PANE' }
+

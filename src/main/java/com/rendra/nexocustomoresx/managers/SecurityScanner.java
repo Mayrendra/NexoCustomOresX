@@ -10,6 +10,8 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Server Anti-Virus & Integrity Scanner.
@@ -25,7 +27,7 @@ public class SecurityScanner {
 
     public void runSecurityAudit(CommandSender sender) {
         sender.sendMessage(Component.text("━━━━━━━━━━━━━━━ [ NEXOCUSTOM SECURITY SCANNER ] ━━━━━━━━━━━━━━━", NamedTextColor.DARK_AQUA, TextDecoration.BOLD));
-        sender.sendMessage(Component.text("Initiating deep cybersecurity audit across server environment...", NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Running metadata and JVM thread-name heuristics...", NamedTextColor.GRAY));
 
         Plugin[] plugins = Bukkit.getPluginManager().getPlugins();
         int totalPlugins = plugins.length;
@@ -37,10 +39,10 @@ public class SecurityScanner {
             String name = p.getName();
             String desc = p.getDescription().getDescription();
             List<String> authors = p.getDescription().getAuthors();
+            String normalizedName = name.toLowerCase(Locale.ROOT);
 
-            // Check for known malware signatures or backdoor indicators
-            if (name.equalsIgnoreCase("PluginMetrics") || name.toLowerCase().contains("backdoor") || name.toLowerCase().contains("forceop")) {
-                flags.add("MALWARE_SUSPECT: " + name + " (Malicious name signature)");
+            if (normalizedName.contains("backdoor") || normalizedName.contains("forceop") || normalizedName.contains("op-inject")) {
+                flags.add("SUSPICIOUS_PLUGIN_NAME: " + name);
                 warnings++;
                 continue;
             }
@@ -52,6 +54,15 @@ public class SecurityScanner {
             }
 
             passed++;
+        }
+
+        Set<String> suspiciousThreadTerms = Set.of("backdoor", "forceop", "op-inject", "payload-injector");
+        for (Thread thread : Thread.getAllStackTraces().keySet()) {
+            String threadName = thread.getName().toLowerCase(Locale.ROOT);
+            if (suspiciousThreadTerms.stream().anyMatch(threadName::contains)) {
+                flags.add("SUSPICIOUS_THREAD_NAME: " + thread.getName() + " (state=" + thread.getState() + ")");
+                warnings++;
+            }
         }
 
         // JVM Thread Health
@@ -66,13 +77,14 @@ public class SecurityScanner {
         sender.sendMessage(Component.text("• Active JVM Threads: " + threadCount, NamedTextColor.YELLOW));
 
         if (warnings == 0) {
-            sender.sendMessage(Component.text("✔ INTEGRITY RATING: 100% SECURE (NO MALWARE OR FORCE-OP FOUND)", NamedTextColor.GREEN, TextDecoration.BOLD));
+            sender.sendMessage(Component.text("✔ No configured name heuristics matched.", NamedTextColor.GREEN, TextDecoration.BOLD));
         } else {
-            sender.sendMessage(Component.text("⚠ WARNINGS DETECTED: " + warnings + " suspicious items found!", NamedTextColor.RED, TextDecoration.BOLD));
+            sender.sendMessage(Component.text("⚠ HEURISTIC FLAGS: " + warnings + " suspicious names found.", NamedTextColor.RED, TextDecoration.BOLD));
             for (String f : flags) {
                 sender.sendMessage(Component.text("  - " + f, NamedTextColor.RED));
             }
         }
+        sender.sendMessage(Component.text("This is a heuristic check; it cannot certify plugin bytecode or JVM memory as clean.", NamedTextColor.GRAY));
         sender.sendMessage(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", NamedTextColor.DARK_AQUA));
     }
 }

@@ -51,6 +51,7 @@ public class WorldRotationManager {
 
     private final List<String> activeWorldNames = new ArrayList<>();
     private long rotationStartTime;
+    private boolean initialized;
 
     public WorldRotationManager(NexoCustomOresX plugin) {
         this.plugin = plugin;
@@ -58,6 +59,8 @@ public class WorldRotationManager {
     }
 
     public void initialize() {
+        if (initialized) return;
+        initialized = true;
         if (!worldsFile.exists()) {
             plugin.saveResource("worlds.yml", false);
         }
@@ -84,6 +87,10 @@ public class WorldRotationManager {
     }
 
     public synchronized void rotateWorlds(boolean notifyServer) {
+        if (!initialized) {
+            plugin.getLogger().warning("Ignoring world rotation request while startup is waiting for Nexo items.");
+            return;
+        }
         long now = System.currentTimeMillis();
 
         // 1. Evacuate players from expiring worlds to main safe spawn
@@ -140,23 +147,33 @@ public class WorldRotationManager {
     }
 
     private void applyWorldBordersAndLoad() {
-        for (String name : activeWorldNames) {
-            World world = Bukkit.getWorld(name);
-            if (world == null) {
-                plugin.getLogger().info("[WorldRotation] Loading/Generating custom world: " + name);
-                world = Bukkit.createWorld(new WorldCreator(name));
-            }
-            if (world != null) {
-                WorldBorder border = world.getWorldBorder();
-                border.setCenter(0.0, 0.0);
-                border.setSize(MAX_BORDER_SIZE);
-                border.setWarningDistance(25);
+        List<String> worldsToLoad = new ArrayList<>(activeWorldNames);
+        Bukkit.getScheduler().runTaskTimer(plugin, new org.bukkit.scheduler.BukkitRunnable() {
+            private int index;
 
-                // Auto-inject custom ore block populator to guarantee ores generate in chunks
-                world.getPopulators().removeIf(p -> p instanceof CustomOrePopulator);
-                world.getPopulators().add(new CustomOrePopulator(plugin));
+            @Override
+            public void run() {
+                if (index >= worldsToLoad.size()) {
+                    cancel();
+                    return;
+                }
+                String name = worldsToLoad.get(index++);
+                World world = Bukkit.getWorld(name);
+                if (world == null) {
+                    plugin.getLogger().info("[WorldRotation] Loading custom world: " + name);
+                    world = Bukkit.createWorld(new WorldCreator(name)
+                            .keepSpawnLoaded(net.kyori.adventure.util.TriState.FALSE));
+                }
+                if (world != null) {
+                    WorldBorder border = world.getWorldBorder();
+                    border.setCenter(0.0, 0.0);
+                    border.setSize(MAX_BORDER_SIZE);
+                    border.setWarningDistance(25);
+                    world.getPopulators().removeIf(p -> p instanceof CustomOrePopulator);
+                    world.getPopulators().add(new CustomOrePopulator(plugin));
+                }
             }
-        }
+        }, 1L, 1L);
     }
 
     public boolean isWorldActive(String worldName) {
@@ -200,6 +217,12 @@ public class WorldRotationManager {
     public Location getSafeSpawn() {
         World defaultWorld = Bukkit.getWorlds().get(0);
         return defaultWorld.getSpawnLocation();
+    }
+
+    public void shutdown() {
+        for (World world : Bukkit.getWorlds()) {
+            world.getPopulators().removeIf(populator -> populator instanceof CustomOrePopulator);
+        }
     }
 
     public record CustomWorldInfo(String name, String displayName, String miniMessageName, String description, String primaryOre) {}

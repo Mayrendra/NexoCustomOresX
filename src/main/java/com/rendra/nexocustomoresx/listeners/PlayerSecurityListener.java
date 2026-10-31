@@ -41,7 +41,7 @@ public class PlayerSecurityListener implements Listener {
         if (plugin.getAntiDupeManager().isFrozen(player.getUniqueId())) {
             Location from = event.getFrom();
             Location to = event.getTo();
-            if (from.getX() != to.getX() || from.getZ() != to.getZ()) {
+            if (from.getX() != to.getX() || from.getY() != to.getY() || from.getZ() != to.getZ()) {
                 event.setTo(from.setDirection(to.getDirection()));
             }
         }

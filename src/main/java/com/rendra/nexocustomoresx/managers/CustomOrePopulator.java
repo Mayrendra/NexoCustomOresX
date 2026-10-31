@@ -3,14 +3,16 @@ package com.rendra.nexocustomoresx.managers;
 import com.rendra.nexocustomoresx.NexoCustomOresX;
 import com.rendra.nexocustomoresx.hooks.NexoHook;
 import org.bukkit.Material;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.World;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
 
 import java.util.Random;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Native BlockPopulator that automatically seeds custom ores into world chunks upon generation.
@@ -46,12 +48,18 @@ public class CustomOrePopulator extends BlockPopulator {
         int minY = Math.max(worldInfo.getMinHeight(), ore.minY());
         int maxY = Math.min(worldInfo.getMaxHeight() - 1, ore.maxY());
         if (maxY < minY) return;
+        BlockData oreBlockData = NexoHook.getBlockData(ore.id());
+        if (oreBlockData == null) return;
+        Set<String> allowedBiomes = ore.biomes().stream()
+                .map(value -> value.toLowerCase(Locale.ROOT))
+                .collect(Collectors.toSet());
         generateVeins(random, chunkX, chunkZ, limitedRegion, minY, maxY,
-                ore.veinSize(), ore.veinsPerChunk(), Material.NOTE_BLOCK, ore.id());
+                ore.veinSize(), ore.veinsPerChunk(), oreBlockData, allowedBiomes);
     }
 
     private void generateVeins(Random random, int chunkX, int chunkZ, LimitedRegion region,
-                               int minY, int maxY, int veinSize, int veinsPerChunk, Material target, String itemId) {
+                               int minY, int maxY, int veinSize, int veinsPerChunk, BlockData oreBlockData,
+                               Set<String> allowedBiomes) {
         int startX = chunkX << 4;
         int startZ = chunkZ << 4;
 
@@ -66,12 +74,13 @@ public class CustomOrePopulator extends BlockPopulator {
                 int vz = z + random.nextInt(3) - 1;
 
                 if (region.isInRegion(vx, vy, vz)) {
+                    if (!allowedBiomes.isEmpty()
+                            && !allowedBiomes.contains(region.getBiome(vx, vy, vz).getKey().toString().toLowerCase(Locale.ROOT))) {
+                        continue;
+                    }
                     Material current = region.getType(vx, vy, vz);
                     if (isReplaceable(current)) {
-                        Location location = new Location(Bukkit.getWorld(region.getWorld().getName()), vx, vy, vz);
-                        if (!NexoHook.placeCustomBlock(itemId, location)) {
-                            region.setType(vx, vy, vz, target);
-                        }
+                        region.setBlockData(vx, vy, vz, oreBlockData);
                     }
                 }
             }

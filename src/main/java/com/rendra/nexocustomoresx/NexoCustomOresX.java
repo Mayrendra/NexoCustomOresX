@@ -68,11 +68,13 @@ public class NexoCustomOresX extends JavaPlugin {
         saveResourceIfNotExists("security.yml");
         saveResourceIfNotExists("ores.yml");
         saveResourceIfNotExists("design_tokens.yml");
+        saveResourceIfNotExists("guis.yml");
+        saveResourceIfNotExists("menus.yml");
         loadCustomConfigs();
 
         // 2. Initialize Managers & Security Suite
         this.databaseManager = new DatabaseManager(this);
-        this.databaseManager.initialize(mysqlConfig);
+        getServer().getScheduler().runTaskAsynchronously(this, () -> databaseManager.initialize(mysqlConfig));
 
         this.translationManager = new TranslationManager(this);
         this.translationManager.loadTranslations();
@@ -87,15 +89,15 @@ public class NexoCustomOresX extends JavaPlugin {
         this.antiDupeManager = new AntiDupeManager(this);
         this.securityScanner = new SecurityScanner(this);
 
-        this.worldRotationManager = new WorldRotationManager(this);
-        this.worldRotationManager.initialize();
-
         this.customUIManager = new CustomUIManager(this);
 
         // 3. Initialize Hooks
         NexoHook.initialize(getLogger());
         MMOItemsHook.initialize(getLogger());
         GeyserHook.initialize();
+
+        this.worldRotationManager = new WorldRotationManager(this);
+        initializeWorldsWhenNexoIsReady();
 
         // 4. Register Event Listeners
         getServer().getPluginManager().registerEvents(new OreMiningListener(this), this);
@@ -126,7 +128,7 @@ public class NexoCustomOresX extends JavaPlugin {
         }
 
         // 6. Periodic Anti-Rollback Snapshot Task (Runs every 30 seconds for active custom ore holders)
-        getServer().getScheduler().runTaskTimerAsynchronously(this, () -> {
+        getServer().getScheduler().runTaskTimer(this, () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 ItemStack mainHand = player.getInventory().getItemInMainHand();
                 if (!mainHand.getType().isAir() && NexoHook.getItemId(mainHand) != null) {
@@ -135,12 +137,37 @@ public class NexoCustomOresX extends JavaPlugin {
             }
         }, 600L, 600L);
 
-        getLogger().info("✔ NexoCustomOresX v1.4.0 initialized successfully. In-Game Custom GUI & Security Engine Active.");
+        getLogger().info("✔ NexoCustomOresX v1.6.0 initialized. World startup is deferred while Nexo registers custom items.");
+    }
+
+    private void initializeWorldsWhenNexoIsReady() {
+        if (!NexoHook.isAvailable()) {
+            getLogger().warning("Nexo is not installed/enabled. Custom ore world generation will be unavailable; opening worlds without placeholder ore blocks.");
+            worldRotationManager.initialize();
+            return;
+        }
+        getServer().getScheduler().runTaskTimer(this, new org.bukkit.scheduler.BukkitRunnable() {
+            private int attempts;
+
+            @Override
+            public void run() {
+                attempts++;
+                if (NexoHook.isItemRegistryReady()) {
+                    cancel();
+                    worldRotationManager.initialize();
+                    getLogger().info("Nexo item registry is ready; starting custom ore worlds.");
+                } else if (attempts >= 60) {
+                    cancel();
+                    getLogger().severe("Nexo custom item registry did not become ready within 60 seconds. Starting without ore generation to avoid placing plain Note Blocks.");
+                    worldRotationManager.initialize();
+                }
+            }
+        }, 20L, 20L);
     }
 
     @Override
     public void onDisable() {
-        getLogger().info("Shutting down NexoCustomOresX v1.4.0. Persisting all online player snapshots synchronously...");
+        getLogger().info("Shutting down NexoCustomOresX v1.6.0. Persisting online player snapshots...");
 
         // Synchronously save player snapshots on disable (Prevents IllegalPluginAccessException)
         if (rollbackPreventionManager != null) {
@@ -148,6 +175,9 @@ public class NexoCustomOresX extends JavaPlugin {
                 rollbackPreventionManager.saveSnapshotSync(player, "SERVER_SHUTDOWN");
             }
         }
+
+        if (worldRotationManager != null) worldRotationManager.shutdown();
+        SecurityProtectionListener.clearTrackedPlacements();
 
         if (databaseManager != null) {
             databaseManager.close();
@@ -163,7 +193,7 @@ public class NexoCustomOresX extends JavaPlugin {
                 | |\\  |  __/>  <| |_| | |__| |_| \\__ \\ || (_) | | | | | | | |_| | | |  __/\\__ \\ /  \\\s
                 |_| \\_|\\___/_/\\_\\\\__,_|\\____\\__,_|___/\\__\\___/|_| |_| |_|  \\___/|_|  \\___||___//_/\\_\\
                 =====================================================================================
-                  NexoCustomOresX  v1.4.0
+                  NexoCustomOresX  v1.6.0
                   Author: By Rendra
                   High-Performance Nexo, MMOItems & WorldGuard Engine
                   Bedrock Geyser & Multi-Version (Java 25/26) Support
@@ -196,6 +226,9 @@ public class NexoCustomOresX extends JavaPlugin {
         }
         if (designSystemManager != null) {
             designSystemManager.loadDesignTokens();
+        }
+        if (customUIManager != null) {
+            customUIManager.reloadUiConfigurations();
         }
         if (translationManager != null) {
             translationManager.loadTranslations();

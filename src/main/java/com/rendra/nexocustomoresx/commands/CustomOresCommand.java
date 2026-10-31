@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dedicated Player Command Interface for NexoCustomOresX v1.4 (/customores, /oremenu, /oreportal, /ores).
+ * Dedicated player command interface for NexoCustomOresX v1.6.
  * Opens In-Game RPG Profile & Custom GUI Dashboard (No Book UI).
  */
 public class CustomOresCommand implements CommandExecutor, TabCompleter {
@@ -107,7 +107,8 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
                 }
                 World w = Bukkit.getWorld(targetWorld);
                 if (w == null) {
-                    w = Bukkit.createWorld(new org.bukkit.WorldCreator(targetWorld));
+                    player.sendMessage(Component.text("Dunia sedang disiapkan. Coba lagi sebentar lagi agar teleport tidak memicu world load berat.", NamedTextColor.YELLOW));
+                    return true;
                 }
                 if (w != null) {
                     player.teleport(w.getSpawnLocation());
