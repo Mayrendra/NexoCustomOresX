@@ -58,8 +58,12 @@ public class WorldGuardHook {
             logger.warning("[WorldGuardHook] WorldGuard not present. Region protection bypassed.");
             worldGuardAvailable = false;
         } catch (Exception e) {
-            logger.severe("[WorldGuardHook] Error registering WorldGuard flags: " + e.getMessage());
-            worldGuardAvailable = false;
+            // PlugMan/hot-load can happen after WorldGuard locks its flag registry.
+            // Continue with standard BUILD/INTERACT checks; custom flags are unavailable
+            // until a full server restart registers them during onLoad.
+            logger.warning("[WorldGuardHook] Custom flags unavailable (usually loaded after WorldGuard registry lock): " + e.getMessage()
+                    + ". Standard WorldGuard BUILD/INTERACT checks remain enabled; restart the server to register custom flags.");
+            worldGuardAvailable = true;
         }
     }
 
@@ -68,7 +72,7 @@ public class WorldGuardHook {
     }
 
     public static boolean canMineCustomOre(Player player, Location location) {
-        if (!worldGuardAvailable || player.hasPermission("nexocustomoresx.bypass.worldguard") || player.isOp()) {
+        if (!worldGuardAvailable || player.hasPermission("nexocustomores.bypass.worldguard") || player.isOp()) {
             return true;
         }
 
@@ -87,12 +91,12 @@ public class WorldGuardHook {
 
             return query.testState(weLoc, localPlayer, com.sk89q.worldguard.protection.flags.Flags.BUILD);
         } catch (Exception e) {
-            return true;
+            return false;
         }
     }
 
     public static boolean canHarvestCrop(Player player, Location location) {
-        if (!worldGuardAvailable || player.hasPermission("nexocustomoresx.bypass.worldguard") || player.isOp()) {
+        if (!worldGuardAvailable || player.hasPermission("nexocustomores.bypass.worldguard") || player.isOp()) {
             return true;
         }
 
@@ -111,7 +115,7 @@ public class WorldGuardHook {
 
             return query.testState(weLoc, localPlayer, com.sk89q.worldguard.protection.flags.Flags.INTERACT);
         } catch (Exception e) {
-            return true;
+            return false;
         }
     }
 }
