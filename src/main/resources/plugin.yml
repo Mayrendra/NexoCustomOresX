@@ -1,9 +1,9 @@
 name: NexoCustomOresX
-version: '1.2.0'
+version: '1.3.0'
 main: com.rendra.nexocustomoresx.NexoCustomOresX
 api-version: '1.21'
 author: Rendra
-description: NexoCustomOresX v1.2 - In-Game Design System Builder, Anti-Dupe, Anti-Virus, 24h Rotating Worlds (5000x5000 Border), MMOItems & Nexo Custom Ores.
+description: NexoCustomOresX v1.3 - In-Game Custom GUI Dashboard, Anti-Dupe, Anti-Virus, 24h Rotating Worlds (5000x5000 Border), MMOItems & Nexo Custom Ores.
 softdepend:
   - WorldGuard
   - WorldEdit

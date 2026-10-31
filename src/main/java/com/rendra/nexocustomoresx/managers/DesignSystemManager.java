@@ -98,47 +98,12 @@ public class DesignSystemManager {
     }
 
     /**
-     * Opens the In-Game Design System Builder UI for players and OPs (Native Book UI, NOT HTML).
+     * Opens the In-Game Design System Builder UI for players and OPs (Custom GUI).
      */
     public void openInGameThemeChooser(Player player) {
-        ThemeToken activeToken = getPlayerTheme(player);
-
-        Component title = Component.text("Theme Builder UI", NamedTextColor.GOLD);
-        Component author = Component.text("By Rendra", NamedTextColor.YELLOW);
-
-        // Page 1: Overview & Active Design System Token
-        Component page1 = Component.text()
-                .append(Component.text("🎨 DESIGN SYSTEM BUILDER\n", NamedTextColor.DARK_AQUA, TextDecoration.BOLD))
-                .append(Component.text("In-Game UI Theme Engine\n", NamedTextColor.DARK_GRAY))
-                .append(Component.text("━━━━━━━━━━━━━━━━━━━\n\n", NamedTextColor.GRAY))
-                .append(Component.text("Active UI Theme:\n", NamedTextColor.BLACK, TextDecoration.BOLD))
-                .append(Component.text(activeToken.displayName() + "\n", NamedTextColor.DARK_GREEN, TextDecoration.BOLD))
-                .append(Component.text("• Primary: " + activeToken.primaryColor() + "\n", NamedTextColor.DARK_GRAY))
-                .append(Component.text("• Secondary: " + activeToken.secondaryColor() + "\n", NamedTextColor.DARK_GRAY))
-                .append(Component.text("• Accent: " + activeToken.accentColor() + "\n\n", NamedTextColor.DARK_GRAY))
-                .append(Component.text("Select a palette on page 2 to personalize your in-game Web Portal, titles, and dialogue boxes.\n\n", NamedTextColor.BLACK))
-                .append(Component.text("[ ▶ Browse Themes ]\n", NamedTextColor.BLUE, TextDecoration.BOLD, TextDecoration.UNDERLINED)
-                        .clickEvent(ClickEvent.changePage(2)))
-                .build();
-
-        // Page 2: Theme Selectors
-        var p2Builder = Component.text()
-                .append(Component.text("AVAILABLE PALETTES\n", NamedTextColor.DARK_AQUA, TextDecoration.BOLD))
-                .append(Component.text("Click any theme to apply:\n", NamedTextColor.DARK_GRAY))
-                .append(Component.text("━━━━━━━━━━━━━━━━━━━\n\n", NamedTextColor.GRAY));
-
-        for (ThemeToken t : themeRegistry.values()) {
-            boolean isCurrent = t.id().equalsIgnoreCase(activeToken.id());
-            p2Builder.append(Component.text((isCurrent ? "✔ " : "• ") + t.displayName() + " " + t.tag() + "\n",
-                            isCurrent ? NamedTextColor.DARK_GREEN : NamedTextColor.BLUE, isCurrent ? TextDecoration.BOLD : TextDecoration.UNDERLINED)
-                    .hoverEvent(HoverEvent.showText(Component.text("Click to apply " + t.displayName(), NamedTextColor.AQUA)))
-                    .clickEvent(ClickEvent.runCommand("/customores theme " + t.id())));
+        if (plugin.getCustomUIManager() != null) {
+            plugin.getCustomUIManager().openThemeSelectorGUI(player);
         }
-
-        Component page2 = p2Builder.build();
-
-        Book themeBook = Book.book(title, author, List.of(page1, page2));
-        player.openBook(themeBook);
     }
 
     public void registerNewTheme(String id, String name, String primary, String accent) {

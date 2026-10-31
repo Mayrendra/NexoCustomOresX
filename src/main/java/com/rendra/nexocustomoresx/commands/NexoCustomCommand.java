@@ -46,13 +46,25 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 0) {
-            sendAdminHelp(sender);
+            if (sender instanceof Player p) {
+                plugin.getCustomUIManager().openOperatorControlGUI(p);
+            } else {
+                sendAdminHelp(sender);
+            }
             return true;
         }
 
         String sub = args[0].toLowerCase(Locale.ROOT);
 
         switch (sub) {
+            case "menu", "gui", "dashboard" -> {
+                if (sender instanceof Player p) {
+                    plugin.getCustomUIManager().openOperatorControlGUI(p);
+                } else {
+                    sendAdminHelp(sender);
+                }
+                return true;
+            }
             case "inspect" -> {
                 if (args.length < 2) {
                     sender.sendMessage(Component.text("Usage: /nexocustom inspect <player>", NamedTextColor.RED));
@@ -250,9 +262,9 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                     String targetTheme = args[2].toUpperCase(Locale.ROOT);
                     plugin.getDesignSystemManager().setServerDefaultTheme(targetTheme);
                     sender.sendMessage(Component.text("✔ Server default UI design theme set to: " + targetTheme, NamedTextColor.GREEN));
-                } else if (themeSub.equals("builder")) {
+                } else if (themeSub.equals("builder") || themeSub.equals("gui")) {
                     if (sender instanceof Player p) {
-                        plugin.getDesignSystemManager().openInGameThemeChooser(p);
+                        plugin.getCustomUIManager().openThemeSelectorGUI(p);
                     } else {
                         sender.sendMessage(Component.text("Only players can open the in-game theme builder.", NamedTextColor.RED));
                     }
