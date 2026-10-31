@@ -1,0 +1,62 @@
+# ==============================================================
+# In-Game Design System Tokens (design_tokens.yml)
+# Minecraft In-Game Design System Builder
+# Author: By Rendra
+# ==============================================================
+
+server_default_theme: "ROYAL_GOLD"
+
+themes:
+  ROYAL_GOLD:
+    display_name: "Royal Aurium Gold"
+    primary_color: "#FFE040"
+    secondary_color: "#DF9B00"
+    accent_color: "#FFF380"
+    sound_scheme: "ENTITY_EXPERIENCE_ORB_PICKUP"
+    border_decor: "✦ ═════════════════════════ ✦"
+    tag: "[GOLD]"
+
+  SOLAR_FLAME:
+    display_name: "Solar Sunstone Flame"
+    primary_color: "#FF5500"
+    secondary_color: "#FF8800"
+    accent_color: "#FFDD66"
+    sound_scheme: "BLOCK_FIRE_EXTINGUISH"
+    border_decor: "🔥 ═════════════════════════ 🔥"
+    tag: "[SOLAR]"
+
+  LUNAR_CYAN:
+    display_name: "Lunar Moonstone Cyan"
+    primary_color: "#A0F0FF"
+    secondary_color: "#50D0FF"
+    accent_color: "#FFFFFF"
+    sound_scheme: "BLOCK_AMETHYST_BLOCK_CHIME"
+    border_decor: "🌙 ═════════════════════════ 🌙"
+    tag: "[LUNAR]"
+
+  CRYO_FROST:
+    display_name: "Glacial Frostite Azure"
+    primary_color: "#DFF6FF"
+    secondary_color: "#5EC4FF"
+    accent_color: "#F5FEFF"
+    sound_scheme: "BLOCK_GLASS_BREAK"
+    border_decor: "❄ ═════════════════════════ ❄"
+    tag: "[CRYO]"
+
+  ABYSSAL_VOID:
+    display_name: "Abyssal Voidite Purple"
+    primary_color: "#9D4EDD"
+    secondary_color: "#5A189A"
+    accent_color: "#E0AAFF"
+    sound_scheme: "ENTITY_ENDER_EYE_DEATH"
+    border_decor: "🔮 ═════════════════════════ 🔮"
+    tag: "[VOID]"
+
+  CYBERPUNK_NEON:
+    display_name: "Cyberpunk Matrix Neon"
+    primary_color: "#00E676"
+    secondary_color: "#00B0FF"
+    accent_color: "#76FF03"
+    sound_scheme: "BLOCK_NOTE_BLOCK_BELL"
+    border_decor: "⚡ ═════════════════════════ ⚡"
+    tag: "[NEON]"

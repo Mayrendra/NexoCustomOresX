@@ -1,0 +1,10 @@
+# English Translation (en_US)
+prefix: "<gradient:#FFE040:#DF9B00><bold>[NexoCustomOresX]</bold></gradient> "
+no_permission: "<red>You do not have permission to execute this command."
+wg_ore_denied: "<red>✘ [WorldGuard] You cannot mine custom ores in this protected region!"
+wg_crop_denied: "<red>✘ [WorldGuard] You cannot harvest in this protected region!"
+rotation_complete: "<gold>✦ 24-HOUR WORLD ROTATION COMPLETE! 3 new custom worlds opened."
+world_locked: "<red>✘ This world is currently closed in rotation!"
+vault_saved: "<green>✔ Inventory snapshot secured in vault (Anti-Rollback active)."
+vault_restored: "<green>✔ Inventory snapshot successfully restored from vault."
+guide_received: "<yellow>You have received the official Guide Book! Right-click to read."

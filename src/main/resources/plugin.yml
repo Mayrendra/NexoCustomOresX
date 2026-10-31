@@ -1,0 +1,71 @@
+name: NexoCustomOresX
+version: '1.2.0'
+main: com.rendra.nexocustomoresx.NexoCustomOresX
+api-version: '1.21'
+author: Rendra
+description: NexoCustomOresX v1.2 - In-Game Design System Builder, Anti-Dupe, Anti-Virus, 24h Rotating Worlds (5000x5000 Border), MMOItems & Nexo Custom Ores.
+softdepend:
+  - WorldGuard
+  - WorldEdit
+  - Nexo
+  - MMOItems
+  - floodgate
+  - Geyser-Spigot
+
+commands:
+  nexocustom:
+    description: Operator command suite with cyber security, vault rollback, 24h rotation, and ore management
+    permission: nexocustomores.admin
+    aliases: [nc, nexoc, nexoadmin]
+  customores:
+    description: Interactive player web portal, ore encyclopedia, 24h custom worlds, stats, and in-game theme builder
+    permission: nexocustomores.player.use
+    aliases: [oremenu, oreportal, ores]
+  polyglot:
+    description: Creative language voice hub for 14 worldwide translations
+    permission: nexocustomores.player.polyglot
+    aliases: [voice, lingua]
+
+permissions:
+  nexocustomores.player.*:
+    description: Grants all player custom ore features
+    default: true
+    children:
+      nexocustomores.player.use: true
+      nexocustomores.player.menu: true
+      nexocustomores.player.teleport: true
+      nexocustomores.player.stats: true
+      nexocustomores.player.theme: true
+      nexocustomores.player.polyglot: true
+
+  nexocustomores.player.use:
+    description: Allows using basic player /customores commands
+    default: true
+
+  nexocustomores.player.menu:
+    description: Allows opening interactive web-style portal
+    default: true
+
+  nexocustomores.player.teleport:
+    description: Allows teleporting to active 24h rotating custom worlds
+    default: true
+
+  nexocustomores.player.stats:
+    description: Allows viewing personal mining statistics and vault snapshot
+    default: true
+
+  nexocustomores.player.theme:
+    description: Allows customizing personal UI theme using In-Game Design System Builder
+    default: true
+
+  nexocustomores.player.polyglot:
+    description: Allows switching language dynamically
+    default: true
+
+  nexocustomores.admin:
+    description: Full operator privileges (antivirus, rollback, scan, freeze, quarantine, cycle, border, ores, theme, give, reload)
+    default: op
+
+  nexocustomores.bypass.worldguard:
+    description: Bypasses WorldGuard custom ore region restrictions
+    default: op

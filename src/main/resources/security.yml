@@ -1,0 +1,33 @@
+# ==============================================================
+# NexoCustomOresX - Anti-Dupe & Cyber Security Configuration
+# Author: By Rendra
+# ==============================================================
+
+anti_dupe:
+  enabled: true
+  # Minimum packet delay between breaks (milliseconds)
+  min_break_delay_ms: 140
+  # Strict pickaxe tier enforcement (Aurium: Iron+, Moonstone: Diamond+, Voidite: Netherite+)
+  strict_tool_tiers: true
+  # Block piston movement on custom ores to prevent piston push duplication
+  block_piston_dupes: true
+  # Auto-quarantine suspect players after X dupe flags
+  quarantine_threshold: 5
+  # Alert online OPs when a dupe attempt is detected
+  broadcast_op_alerts: true
+
+anti_virus:
+  # Enable startup security scan across loaded plugins
+  scan_on_startup: true
+  # Flag plugins missing metadata or unknown author signatures
+  flag_unverified_authors: true
+  # Memory & Thread health monitoring
+  monitor_jvm_threads: true
+
+anti_rollback_vault:
+  # Base64 serialized inventory snapshot interval (ticks)
+  periodic_snapshot_interval: 600
+  # Snapshot on critical events (holding custom ore, mining ore, disconnecting)
+  snapshot_on_hold: true
+  snapshot_on_mine: true
+  snapshot_on_quit: true

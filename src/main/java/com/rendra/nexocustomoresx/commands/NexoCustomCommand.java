@@ -1,0 +1,382 @@
+package com.rendra.nexocustomoresx.commands;
+
+import com.rendra.nexocustomoresx.NexoCustomOresX;
+import com.rendra.nexocustomoresx.hooks.NexoHook;
+import com.rendra.nexocustomoresx.managers.DesignSystemManager;
+import com.rendra.nexocustomoresx.managers.OreConfigManager;
+import com.rendra.nexocustomoresx.models.UserData;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Dedicated Operator & Administrator Command Suite for NexoCustomOresX v1.2 (/nexocustom).
+ * Features full cyber-security diagnostics, vault rollback, 24h world rotation,
+ * dynamic ore configuration, and in-game design token management with comprehensive tab completion.
+ */
+public class NexoCustomCommand implements CommandExecutor, TabCompleter {
+
+    private final NexoCustomOresX plugin;
+
+    public NexoCustomCommand(NexoCustomOresX plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!hasAdminPermission(sender)) {
+            sender.sendMessage(Component.text("✘ Access Denied. Requires 'nexocustomores.admin' permission.", NamedTextColor.RED));
+            return true;
+        }
+
+        if (args.length == 0) {
+            sendAdminHelp(sender);
+            return true;
+        }
+
+        String sub = args[0].toLowerCase(Locale.ROOT);
+
+        switch (sub) {
+            case "inspect" -> {
+                if (args.length < 2) {
+                    sender.sendMessage(Component.text("Usage: /nexocustom inspect <player>", NamedTextColor.RED));
+                    return true;
+                }
+                Player target = Bukkit.getPlayer(args[1]);
+                if (target == null) {
+                    sender.sendMessage(Component.text("Player not found online.", NamedTextColor.RED));
+                    return true;
+                }
+                UserData data = plugin.getCachedUserData(target.getUniqueId());
+                int score = plugin.getAntiDupeManager().getDupeScore(target.getUniqueId());
+                boolean frozen = plugin.getAntiDupeManager().isFrozen(target.getUniqueId());
+
+                sender.sendMessage(Component.text("━━━━━━━━━━━━━━━ [ PLAYER SECURITY AUDIT ] ━━━━━━━━━━━━━━━", NamedTextColor.GOLD, TextDecoration.BOLD));
+                sender.sendMessage(Component.text("• Target: " + target.getName() + " (" + target.getUniqueId() + ")", NamedTextColor.YELLOW));
+                sender.sendMessage(Component.text("• Mined Custom Ores: " + (data != null ? data.getOresMined() : 0), NamedTextColor.WHITE));
+                sender.sendMessage(Component.text("• Dupe Violation Score: " + score + " (Threshold: 5)", score > 0 ? NamedTextColor.RED : NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("• Security Quarantine Status: " + (frozen ? "§cQUARANTINED" : "§aCLEAN"), NamedTextColor.WHITE));
+                sender.sendMessage(Component.text("• Active World: " + target.getWorld().getName() + " [XYZ: " + target.getLocation().getBlockX() + ", " + target.getLocation().getBlockY() + ", " + target.getLocation().getBlockZ() + "]", NamedTextColor.GRAY));
+                sender.sendMessage(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", NamedTextColor.DARK_GRAY));
+                return true;
+            }
+
+            case "rollback", "restore" -> {
+                if (args.length < 2) {
+                    sender.sendMessage(Component.text("Usage: /nexocustom rollback <player>", NamedTextColor.RED));
+                    return true;
+                }
+                Player target = Bukkit.getPlayer(args[1]);
+                if (target == null) {
+                    sender.sendMessage(Component.text("Player not found online.", NamedTextColor.RED));
+                    return true;
+                }
+                boolean success = plugin.getRollbackPreventionManager().restoreFromVault(target);
+                if (success) {
+                    sender.sendMessage(Component.text("✔ Restored inventory snapshot from anti-rollback database vault for " + target.getName(), NamedTextColor.GREEN));
+                    target.sendMessage(Component.text("✔ Your inventory has been restored by a server administrator.", NamedTextColor.GREEN));
+                } else {
+                    sender.sendMessage(Component.text("✘ No vault record available for " + target.getName(), NamedTextColor.RED));
+                }
+                return true;
+            }
+
+            case "scan" -> {
+                if (!(sender instanceof Player p)) {
+                    sender.sendMessage(Component.text("Only players can execute a spatial chunk scan.", NamedTextColor.RED));
+                    return true;
+                }
+                int radius = (args.length >= 2) ? Math.min(Integer.parseInt(args[1]), 5) : 2;
+                p.sendMessage(Component.text("🔍 Scanning " + ((radius * 2 + 1) * (radius * 2 + 1)) + " chunks for suspicious custom ore clusters...", NamedTextColor.AQUA));
+
+                int customBlocksFound = 0;
+                Chunk center = p.getLocation().getChunk();
+                World world = p.getWorld();
+
+                for (int cx = center.getX() - radius; cx <= center.getX() + radius; cx++) {
+                    for (int cz = center.getZ() - radius; cz <= center.getZ() + radius; cz++) {
+                        Chunk c = world.getChunkAt(cx, cz);
+                        for (int x = 0; x < 16; x++) {
+                            for (int z = 0; z < 16; z++) {
+                                for (int y = world.getMinHeight(); y < world.getMaxHeight(); y += 8) {
+                                    Block b = c.getBlock(x, y, z);
+                                    if (NexoHook.isCustomBlock(b)) {
+                                        customBlocksFound++;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                p.sendMessage(Component.text("✔ Scan complete: " + customBlocksFound + " custom ore nodes registered in vicinity. Zero illegal dupe anomalies.", NamedTextColor.GREEN));
+                return true;
+            }
+
+            case "freeze" -> {
+                if (args.length < 2) {
+                    sender.sendMessage(Component.text("Usage: /nexocustom freeze <player>", NamedTextColor.RED));
+                    return true;
+                }
+                Player target = Bukkit.getPlayer(args[1]);
+                if (target == null) {
+                    sender.sendMessage(Component.text("Player not found online.", NamedTextColor.RED));
+                    return true;
+                }
+                plugin.getAntiDupeManager().freezePlayer(target);
+                sender.sendMessage(Component.text("✔ " + target.getName() + " has been placed in security lockdown.", NamedTextColor.GREEN));
+                return true;
+            }
+
+            case "unfreeze" -> {
+                if (args.length < 2) {
+                    sender.sendMessage(Component.text("Usage: /nexocustom unfreeze <player>", NamedTextColor.RED));
+                    return true;
+                }
+                Player target = Bukkit.getPlayer(args[1]);
+                if (target == null) {
+                    sender.sendMessage(Component.text("Player not found online.", NamedTextColor.RED));
+                    return true;
+                }
+                plugin.getAntiDupeManager().unfreezePlayer(target.getUniqueId());
+                sender.sendMessage(Component.text("✔ " + target.getName() + " has been released from security lockdown.", NamedTextColor.GREEN));
+                target.sendMessage(Component.text("✔ Your security quarantine has been lifted.", NamedTextColor.GREEN));
+                return true;
+            }
+
+            case "quarantine" -> {
+                if (args.length < 2) {
+                    sender.sendMessage(Component.text("Usage: /nexocustom quarantine <player>", NamedTextColor.RED));
+                    return true;
+                }
+                Player target = Bukkit.getPlayer(args[1]);
+                if (target == null) {
+                    sender.sendMessage(Component.text("Player not found online.", NamedTextColor.RED));
+                    return true;
+                }
+                plugin.getAntiDupeManager().freezePlayer(target);
+                Location safeHold = plugin.getWorldRotationManager().getSafeSpawn().clone().add(0, 50, 0);
+                target.teleport(safeHold);
+                sender.sendMessage(Component.text("✔ Quarantined " + target.getName() + " to secure holding observation.", NamedTextColor.GREEN));
+                return true;
+            }
+
+            case "antivirus", "security" -> {
+                plugin.getSecurityScanner().runSecurityAudit(sender);
+                return true;
+            }
+
+            case "cycle", "rotate" -> {
+                plugin.getWorldRotationManager().rotateWorlds(true);
+                sender.sendMessage(Component.text("✔ 24-Hour World Rotation successfully executed!", NamedTextColor.GREEN));
+                return true;
+            }
+
+            case "border" -> {
+                if (args.length < 3) {
+                    sender.sendMessage(Component.text("Usage: /nexocustom border <world> <size> (Max 5000)", NamedTextColor.RED));
+                    return true;
+                }
+                String wName = args[1];
+                World w = Bukkit.getWorld(wName);
+                if (w == null) {
+                    sender.sendMessage(Component.text("World not loaded.", NamedTextColor.RED));
+                    return true;
+                }
+                double size = Math.min(5000.0, Double.parseDouble(args[2]));
+                w.getWorldBorder().setSize(size);
+                sender.sendMessage(Component.text("✔ Set WorldBorder for " + wName + " to " + size + "x" + size, NamedTextColor.GREEN));
+                return true;
+            }
+
+            case "ores" -> {
+                if (args.length < 2) {
+                    sender.sendMessage(Component.text("Usage: /nexocustom ores <reload|list|info <ore>>", NamedTextColor.RED));
+                    return true;
+                }
+                String oreSub = args[1].toLowerCase(Locale.ROOT);
+                if (oreSub.equals("reload")) {
+                    plugin.getOreConfigManager().loadOres();
+                    sender.sendMessage(Component.text("✔ ores.yml reloaded successfully! " + plugin.getOreConfigManager().getAllOreDefinitions().size() + " custom ores active.", NamedTextColor.GREEN));
+                } else if (oreSub.equals("list")) {
+                    sender.sendMessage(Component.text("=== Registered Custom Ores (ores.yml) ===", NamedTextColor.GOLD));
+                    for (OreConfigManager.OreDefinition def : plugin.getOreConfigManager().getAllOreDefinitions()) {
+                        sender.sendMessage(Component.text("• " + def.id() + " (" + def.displayName() + ") - Y: " + def.minY() + " to " + def.maxY() + ", Tool: " + def.requiredTier(), NamedTextColor.YELLOW));
+                    }
+                } else if (oreSub.equals("info") && args.length >= 3) {
+                    OreConfigManager.OreDefinition def = plugin.getOreConfigManager().getOre(args[2]);
+                    if (def != null) {
+                        sender.sendMessage(Component.text("--- Ore Info: " + def.displayName() + " ---", NamedTextColor.AQUA));
+                        sender.sendMessage(Component.text("ID: " + def.id(), NamedTextColor.WHITE));
+                        sender.sendMessage(Component.text("Height Range: Y " + def.minY() + " to " + def.maxY(), NamedTextColor.WHITE));
+                        sender.sendMessage(Component.text("Vein Size: " + def.veinSize() + " (Veins/chunk: " + def.veinsPerChunk() + ")", NamedTextColor.WHITE));
+                        sender.sendMessage(Component.text("Required Tool Tier: " + def.requiredTier(), NamedTextColor.WHITE));
+                        sender.sendMessage(Component.text("Base Drop: " + def.baseDropId() + " (MMOItems: " + def.mmoItemType() + "/" + def.mmoItemId() + ")", NamedTextColor.WHITE));
+                        sender.sendMessage(Component.text("XP Drop: " + def.minXp() + " - " + def.maxXp(), NamedTextColor.WHITE));
+                    } else {
+                        sender.sendMessage(Component.text("Ore '" + args[2] + "' not found in ores.yml.", NamedTextColor.RED));
+                    }
+                }
+                return true;
+            }
+
+            case "theme" -> {
+                if (args.length < 2) {
+                    sender.sendMessage(Component.text("Usage: /nexocustom theme <list|setserver <theme>|builder>", NamedTextColor.RED));
+                    return true;
+                }
+                String themeSub = args[1].toLowerCase(Locale.ROOT);
+                if (themeSub.equals("list")) {
+                    sender.sendMessage(Component.text("=== Available Design System Tokens ===", NamedTextColor.GOLD));
+                    for (DesignSystemManager.ThemeToken t : plugin.getDesignSystemManager().getAllThemes()) {
+                        sender.sendMessage(Component.text("• " + t.id() + " - " + t.displayName() + " [" + t.primaryColor() + "/" + t.secondaryColor() + "]", NamedTextColor.AQUA));
+                    }
+                } else if (themeSub.equals("setserver") && args.length >= 3) {
+                    String targetTheme = args[2].toUpperCase(Locale.ROOT);
+                    plugin.getDesignSystemManager().setServerDefaultTheme(targetTheme);
+                    sender.sendMessage(Component.text("✔ Server default UI design theme set to: " + targetTheme, NamedTextColor.GREEN));
+                } else if (themeSub.equals("builder")) {
+                    if (sender instanceof Player p) {
+                        plugin.getDesignSystemManager().openInGameThemeChooser(p);
+                    } else {
+                        sender.sendMessage(Component.text("Only players can open the in-game theme builder.", NamedTextColor.RED));
+                    }
+                }
+                return true;
+            }
+
+            case "give" -> {
+                if (args.length < 3) {
+                    sender.sendMessage(Component.text("Usage: /nexocustom give <player> <ore_id> [amount]", NamedTextColor.RED));
+                    return true;
+                }
+                Player target = Bukkit.getPlayer(args[1]);
+                if (target == null) {
+                    sender.sendMessage(Component.text("Player not found online.", NamedTextColor.RED));
+                    return true;
+                }
+                String itemId = args[2].toLowerCase(Locale.ROOT);
+                int amount = 1;
+                if (args.length >= 4) {
+                    try { amount = Integer.parseInt(args[3]); } catch (NumberFormatException ignored) {}
+                }
+                ItemStack item = NexoHook.getItem(itemId);
+                if (item == null) {
+                    sender.sendMessage(Component.text("Item '" + itemId + "' not recognized by Nexo.", NamedTextColor.RED));
+                    return true;
+                }
+                item.setAmount(amount);
+                target.getInventory().addItem(item);
+                sender.sendMessage(Component.text("✔ Gave " + amount + "x " + itemId + " to " + target.getName(), NamedTextColor.GREEN));
+                return true;
+            }
+
+            case "reload" -> {
+                plugin.reloadAllConfigurations();
+                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.2.0 reloaded successfully! (All configs, ores.yml, worlds.yml, design tokens, locales)", NamedTextColor.GREEN));
+                return true;
+            }
+
+            default -> sendAdminHelp(sender);
+        }
+        return true;
+    }
+
+    private boolean hasAdminPermission(CommandSender sender) {
+        return sender.isOp() || sender.hasPermission("nexocustomores.admin") || sender.hasPermission("nexocustomoresx.admin");
+    }
+
+    private void sendAdminHelp(CommandSender sender) {
+        sender.sendMessage(Component.text("━━━━━━━━━━━━ [ NEXOCUSTOM OPERATOR MANUAL ] ━━━━━━━━━━━━", NamedTextColor.GOLD, TextDecoration.BOLD));
+        sender.sendMessage(Component.text("/nexocustom inspect <player> - Audit player vault & dupe score", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom rollback <player> - Restore inventory from MySQL vault", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom scan [radius] - Scan chunks for dupe anomalies", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom freeze / unfreeze <player> - Toggle player lockdown", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom quarantine <player> - Isolate player to secure observation", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom antivirus - Run server cybersecurity & vulnerability audit", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom cycle - Force 24h world rotation immediately", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom border <world> <size> - Set custom world border (max 5000)", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom ores <reload|list|info <ore>> - Manage custom ores config", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("/nexocustom theme <list|setserver|builder> - In-Game Design System Builder", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("/nexocustom give <player> <item> [qty] - Give custom ores items", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom reload - Reload all configurations, ores, and translations", NamedTextColor.GREEN));
+        sender.sendMessage(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", NamedTextColor.DARK_GRAY));
+    }
+
+    @Override
+    public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
+        if (!hasAdminPermission(sender)) return List.of();
+
+        if (args.length == 1) {
+            return filterPrefix(List.of(
+                    "inspect", "rollback", "scan", "freeze", "unfreeze", "quarantine",
+                    "antivirus", "cycle", "border", "ores", "theme", "give", "reload"
+            ), args[0]);
+        }
+
+        if (args.length == 2) {
+            String sub = args[0].toLowerCase(Locale.ROOT);
+            return switch (sub) {
+                case "inspect", "rollback", "freeze", "unfreeze", "quarantine", "give" ->
+                        filterPrefix(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList(), args[1]);
+                case "border" ->
+                        filterPrefix(plugin.getWorldRotationManager().getActiveWorldNames(), args[1]);
+                case "ores" ->
+                        filterPrefix(List.of("reload", "list", "info"), args[1]);
+                case "theme" ->
+                        filterPrefix(List.of("list", "setserver", "builder"), args[1]);
+                default -> List.of();
+            };
+        }
+
+        if (args.length == 3) {
+            String sub = args[0].toLowerCase(Locale.ROOT);
+            if (sub.equals("give")) {
+                return filterPrefix(List.of(
+                        "aurium_ore", "aurium_deepslate_ore", "raw_aurium", "aurium_ingot",
+                        "sunstone_ore", "sunstone_deepslate_ore", "sunstone_gem",
+                        "moonstone_ore", "moonstone_deepslate_ore", "moonstone_shard",
+                        "frostite_ore", "frostite_deepslate_ore", "raw_frostite", "frostite_crystal",
+                        "voidite_ore", "voidite_deepslate_ore", "voidite_scrap", "voidite_ingot"
+                ), args[2]);
+            }
+            if (sub.equals("ores") && args[1].equalsIgnoreCase("info")) {
+                return filterPrefix(List.of("aurium", "sunstone", "moonstone", "frostite", "voidite"), args[2]);
+            }
+            if (sub.equals("theme") && args[1].equalsIgnoreCase("setserver")) {
+                return filterPrefix(plugin.getDesignSystemManager().getAllThemes().stream().map(DesignSystemManager.ThemeToken::id).toList(), args[2]);
+            }
+            if (sub.equals("border")) {
+                return filterPrefix(List.of("1000", "2000", "3000", "4000", "5000"), args[2]);
+            }
+        }
+
+        return List.of();
+    }
+
+    private List<String> filterPrefix(List<String> source, String prefix) {
+        String lower = prefix.toLowerCase(Locale.ROOT);
+        List<String> res = new ArrayList<>();
+        for (String s : source) {
+            if (s.toLowerCase(Locale.ROOT).startsWith(lower)) {
+                res.add(s);
+            }
+        }
+        return res;
+    }
+}

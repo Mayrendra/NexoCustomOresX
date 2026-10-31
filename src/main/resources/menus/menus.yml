@@ -1,0 +1,35 @@
+# ==============================================================
+# NexoCustomOresX - UI & Menu Configuration (Non-Chest UIs)
+# ==============================================================
+
+guide_book:
+  title: "<gradient:#FFE040:#DF9B00><bold>NexoCustomOresX Guide</bold></gradient>"
+  author: "By Rendra"
+  give_on_first_join: true
+  open_on_first_join: true
+  pages:
+    page_1:
+      header: "✦ NexoCustomOresX ✦"
+      author_tag: "Author: By Rendra"
+      subtitle: "Official Guide Book"
+    page_2:
+      header: "⛏ CUSTOM ORES"
+      aurium: "Surface to Y:0 | Tier 2 weapons & Rough Gems"
+      sunstone: "Desert & Badlands | Tier 3 weapons & Attack Gems"
+      moonstone: "Deep caves (Night) | Armor & Defense Gems"
+      frostite: "Tundra & Glaciers | Control Gems (Slow/Freeze)"
+      voidite: "Below Y:-40 (Rare) | Tier 4 weapons & Radiant Gems"
+    page_3:
+      header: "⚔ MMOITEMS & GEMS"
+      description: "Ores yield weapon materials & gem dust. Socket gems onto items for high-tier attribute powers."
+    page_4:
+      header: "🌍 24H CUSTOM WORLD ROTATION"
+      description: "Only 3 custom worlds accessible simultaneously for 24h. Strict 5000x5000 border limit."
+    page_5:
+      header: "🎨 IN-GAME DESIGN SYSTEM"
+      description: "Customize your UI colors, borders, and sound effects using /customores theme."
+
+world_portal:
+  title: "✦ 24H WORLD ROTATION PORTAL ✦"
+  author: "By Rendra"
+  border_display: "5000x5000 Max Border"
