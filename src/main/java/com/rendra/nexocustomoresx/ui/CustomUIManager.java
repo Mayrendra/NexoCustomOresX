@@ -29,7 +29,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * In-game GUI system with configurable menus and Nexo item icons for NexoCustomOresX v1.6.
+ * In-game GUI system with configurable menus and Nexo item icons for NexoCustomOresX v1.7.
  * Replaces Book UI with an RPG Profile & Dashboard GUI styled directly from player profile reference.
  */
 public class CustomUIManager {

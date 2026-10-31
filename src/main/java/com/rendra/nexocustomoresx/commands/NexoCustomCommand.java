@@ -140,13 +140,14 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                 final int[] scanY = {world.getMinHeight()};
                 final int[] customBlocksFound = {0};
                 final int[] scannedChunks = {0};
-                Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+                new org.bukkit.scheduler.BukkitRunnable() {
+                    @Override public void run() {
                     if (!p.isOnline() || !p.getWorld().equals(world)) {
-                        task.cancel();
+                        cancel();
                         return;
                     }
                     if (cursor[0] >= loadedChunks.size()) {
-                        task.cancel();
+                        cancel();
                         p.sendMessage(Component.text("✔ Scan complete: " + customBlocksFound[0] + " custom ore blocks in " + scannedChunks[0] + " already-loaded chunks. This scan does not certify dupe-free status.", NamedTextColor.GREEN));
                         return;
                     }
@@ -170,7 +171,8 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                         scanY[0] = endY;
                         cursor[0]--;
                     }
-                }, 1L, 1L);
+                    }
+                }.runTaskTimer(plugin, 1L, 1L);
                 return true;
             }
 
@@ -358,7 +360,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
 
             case "reload" -> {
                 plugin.reloadAllConfigurations();
-                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.6.0 reloaded successfully! (Configs, ores.yml, menus, design tokens, locales)", NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.7.0 reloaded successfully! (Configs, ores.yml, menus, design tokens, locales)", NamedTextColor.GREEN));
                 return true;
             }
 
