@@ -1,9 +1,9 @@
 name: NexoCustomOresX
-version: '1.6.0'
+version: '1.7.0'
 main: com.rendra.nexocustomoresx.NexoCustomOresX
 api-version: '1.21'
 author: Rendra
-description: NexoCustomOresX v1.6 - Configurable RPG menus, custom UI items, Geyser support, and ore/world tools.
+description: NexoCustomOresX v1.7 - Configurable RPG menus, custom UI items, Geyser support, and ore/world tools.
 softdepend:
   - WorldGuard
   - WorldEdit

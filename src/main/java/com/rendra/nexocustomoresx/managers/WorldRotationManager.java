@@ -79,11 +79,13 @@ public class WorldRotationManager {
         }
 
         // Periodic check every minute
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if ((System.currentTimeMillis() - rotationStartTime) >= ROTATION_DURATION_MS) {
-                rotateWorlds(true);
+        new org.bukkit.scheduler.BukkitRunnable() {
+            @Override public void run() {
+                if ((System.currentTimeMillis() - rotationStartTime) >= ROTATION_DURATION_MS) {
+                    rotateWorlds(true);
+                }
             }
-        }, 1200L, 1200L);
+        }.runTaskTimer(plugin, 1200L, 1200L);
     }
 
     public synchronized void rotateWorlds(boolean notifyServer) {
@@ -148,7 +150,7 @@ public class WorldRotationManager {
 
     private void applyWorldBordersAndLoad() {
         List<String> worldsToLoad = new ArrayList<>(activeWorldNames);
-        Bukkit.getScheduler().runTaskTimer(plugin, new org.bukkit.scheduler.BukkitRunnable() {
+        new org.bukkit.scheduler.BukkitRunnable() {
             private int index;
 
             @Override
@@ -173,7 +175,7 @@ public class WorldRotationManager {
                     world.getPopulators().add(new CustomOrePopulator(plugin));
                 }
             }
-        }, 1L, 1L);
+        }.runTaskTimer(plugin, 1L, 1L);
     }
 
     public boolean isWorldActive(String worldName) {
