@@ -1,0 +1,10 @@
+# Translation for fr_FR
+vault_restored: "<green>? Instantane d'inventaire restaure avec succes."
+no_permission: "<red>Vous n'avez pas la permission d'executer cette commande."
+prefix: "<gradient:#FFE040:#DF9B00><bold>[NexoCustomOresX]</bold></gradient> "
+vault_saved: "<green>? Instantane d'inventaire securise dans le coffre (Anti-Rollback actif)."
+guide_received: "<yellow>Vous avez recu le livre guide officiel ! Clic droit pour lire."
+wg_crop_denied: "<red>? [WorldGuard] Vous ne pouvez pas recolter de cultures personnalisees ici !"
+world_locked: "<red>? Ce monde est actuellement ferme dans la rotation !"
+wg_ore_denied: "<red>? [WorldGuard] Vous ne pouvez pas miner de minerais personnalises dans cette region !"
+rotation_complete: "<gold>? ROTATION DES MONDES DE 24H TERMINEE ! 3 nouveaux mondes ouverts."

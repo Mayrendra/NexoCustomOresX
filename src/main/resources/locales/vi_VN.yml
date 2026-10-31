@@ -1,0 +1,10 @@
+# Translation for vi_VN
+vault_restored: "<green>? Kho do da duoc khoi phuc thanh cong tu kho luu tru."
+no_permission: "<red>Ban khong co quyen thuc hien lenh nay."
+prefix: "<gradient:#FFE040:#DF9B00><bold>[NexoCustomOresX]</bold></gradient> "
+vault_saved: "<green>? Anh chup kho do da duoc luu an toan (Chong rollback dang bat)."
+guide_received: "<yellow>Ban da nhan duoc Sach Huong Dan chinh thuc! Chuot phai de doc."
+wg_crop_denied: "<red>? [WorldGuard] Ban khong the thu hoach cay trong tuy chinh trong khu vuc nay!"
+world_locked: "<red>? The gioi nay hien dang dong trong chu ky!"
+wg_ore_denied: "<red>? [WorldGuard] Ban khong the khai thac quang tuy chinh trong khu vuc nay!"
+rotation_complete: "<gold>? LUAN PHIEN THE GIOI 24 GIO HOAN TAT! 3 the gioi moi da mo."

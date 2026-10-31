@@ -1,0 +1,10 @@
+# Translation for de_DE
+vault_restored: "<green>? Inventar-Schnappschuss erfolgreich wiederhergestellt."
+no_permission: "<red>Du hast keine Berechtigung, diesen Befehl auszufuehren."
+prefix: "<gradient:#FFE040:#DF9B00><bold>[NexoCustomOresX]</bold></gradient> "
+vault_saved: "<green>? Inventar-Schnappschuss erfolgreich gesichert (Anti-Rollback aktiv)."
+guide_received: "<yellow>Du hast das offizielle Leitfaden-Buch erhalten! Rechtsklick zum Lesen."
+wg_crop_denied: "<red>? [WorldGuard] Du darfst in dieser Region keine benutzerdefinierten Pflanzen ernten!"
+world_locked: "<red>? Diese Welt ist derzeit in der Rotation geschlossen!"
+wg_ore_denied: "<red>? [WorldGuard] Du darfst in dieser Region keine benutzerdefinierten Erze abbauen!"
+rotation_complete: "<gold>? 24-STUNDEN WELT-ROTATION ABGESCHLOSSEN! 3 neue Welten geoeffnet."

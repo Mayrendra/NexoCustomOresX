@@ -1,0 +1,21 @@
+# ==============================================================
+# NexoCustomOresX - Database Configuration
+# Supports SQLITE (Default, zero-setup) and MYSQL (Remote multi-server)
+# ==============================================================
+
+storage:
+  # Options: SQLITE or MYSQL
+  type: SQLITE
+
+mysql:
+  host: localhost
+  port: 3306
+  database: minecraft_ores
+  username: root
+  password: ""
+  ssl: false
+
+# Anti-Rollback Vault Table Settings
+tables:
+  userdata: "nexocustomoresx_userdata"
+  inventory_vault: "nexocustomoresx_inventory_vault"

@@ -1,0 +1,38 @@
+# ==============================================================
+# NexoCustomOresX - 24-Hour Rotating Worlds Configuration
+# Max border: 5000x5000. Exactly 3 active custom worlds simultaneously.
+# ==============================================================
+
+rotation:
+  start_timestamp: 0
+  active_worlds:
+    - "world_aurium_highlands"
+    - "world_sunstone_barrens"
+    - "world_frostite_glacier"
+
+worlds_pool:
+  world_aurium_highlands:
+    display_name: "Aurium Highlands"
+    description: "Everywhere, surface down to Y 0. Tier 2 Weapons & all Rough Gems."
+    border_size: 5000.0
+    primary_ore: "aurium_ore"
+  world_sunstone_barrens:
+    display_name: "Sunstone Barrens"
+    description: "Deserts & Badlands. Tier 3 Weapons & Attack Gems."
+    border_size: 5000.0
+    primary_ore: "sunstone_ore"
+  world_moonstone_caverns:
+    display_name: "Moonstone Caverns"
+    description: "Deep caves (more at night). Defense Gems & Armor."
+    border_size: 5000.0
+    primary_ore: "moonstone_ore"
+  world_frostite_glacier:
+    display_name: "Frostite Glacier"
+    description: "Tundra & Ice Mountains. Control Gems (Slow, Freeze CC)."
+    border_size: 5000.0
+    primary_ore: "frostite_ore"
+  world_voidite_abyss:
+    display_name: "Voidite Abyss"
+    description: "Deepest (below Y -40), rare. Tier 4 Weapons & Radiant Gems."
+    border_size: 5000.0
+    primary_ore: "voidite_ore"

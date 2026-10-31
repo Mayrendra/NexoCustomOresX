@@ -1,0 +1,10 @@
+# Indonesian Translation (id_ID)
+prefix: "<gradient:#FFE040:#DF9B00><bold>[NexoCustomOresX]</bold></gradient> "
+no_permission: "<red>Anda tidak memiliki izin untuk menjalankan perintah ini."
+wg_ore_denied: "<red>✘ [WorldGuard] Anda tidak diizinkan menambang ore custom di wilayah ini!"
+wg_crop_denied: "<red>✘ [WorldGuard] Anda tidak diizinkan di wilayah ini!"
+rotation_complete: "<gold>✦ ROTASI DUNIA 24 JAM SELESAI! 3 dunia custom baru telah dibuka."
+world_locked: "<red>✘ Dunia ini sedang ditutup dalam siklus rotasi!"
+vault_saved: "<green>✔ Snapshot inventori tersimpan aman di database (Anti-Rollback aktif)."
+vault_restored: "<green>✔ Snapshot inventori berhasil dipulihkan dari vault."
+guide_received: "<yellow>Anda menerima Guide Book resmi! Klik kanan untuk membaca panduan."
