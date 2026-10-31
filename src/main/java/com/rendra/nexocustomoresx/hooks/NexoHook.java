@@ -4,9 +4,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
 /**
@@ -17,6 +20,7 @@ public class NexoHook {
     private static boolean nexoAvailable = false;
     private static Class<?> nexoBlocksClass;
     private static Class<?> nexoItemsClass;
+    private static final Map<String, BlockData> blockDataCache = new ConcurrentHashMap<>();
 
     public static void initialize(Logger logger) {
         Plugin plugin = Bukkit.getPluginManager().getPlugin("Nexo");
@@ -38,6 +42,27 @@ public class NexoHook {
 
     public static boolean isAvailable() {
         return nexoAvailable;
+    }
+
+    public static boolean isItemRegistryReady() {
+        return getBlockData("aurium_ore") != null;
+    }
+
+    public static BlockData getBlockData(String itemId) {
+        if (!nexoAvailable || itemId == null) return null;
+        BlockData cached = blockDataCache.get(itemId);
+        if (cached != null) return cached.clone();
+        try {
+            Method method = nexoBlocksClass.getMethod("blockData", String.class);
+            Object result = method.invoke(null, itemId);
+            if (result instanceof BlockData data) {
+                blockDataCache.put(itemId, data.clone());
+                return data.clone();
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     public static boolean isCustomBlock(Block block) {

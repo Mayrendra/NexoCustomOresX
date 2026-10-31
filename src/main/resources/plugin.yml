@@ -1,9 +1,9 @@
 name: NexoCustomOresX
-version: '1.4.0'
+version: '1.6.0'
 main: com.rendra.nexocustomoresx.NexoCustomOresX
 api-version: '1.21'
 author: Rendra
-description: NexoCustomOresX v1.4 - Player and operator interfaces, custom ore world generation, rotating worlds, MMOItems and Nexo integration.
+description: NexoCustomOresX v1.6 - Configurable RPG menus, custom UI items, Geyser support, and ore/world tools.
 softdepend:
   - WorldGuard
   - WorldEdit

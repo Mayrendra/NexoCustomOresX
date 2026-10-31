@@ -5,11 +5,11 @@
 
     <groupId>com.rendra</groupId>
     <artifactId>NexoCustomOresX</artifactId>
-    <version>1.4.0</version>
+    <version>1.6.0</version>
     <packaging>jar</packaging>
 
     <name>NexoCustomOresX</name>
-    <description>NexoCustomOresX v1.4: Player and operator interfaces, custom ore world generation, rotating worlds, and Nexo integration</description>
+    <description>NexoCustomOresX v1.6: Configurable player and operator menus, Nexo UI assets, Geyser mappings, and security fixes</description>
 
     <properties>
         <java.version>21</java.version>
@@ -52,7 +52,7 @@
     </dependencies>
 
     <build>
-        <finalName>NexoCustomOresX-1.4</finalName>
+        <finalName>NexoCustomOresX-1.6</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

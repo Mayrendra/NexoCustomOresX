@@ -34,7 +34,12 @@ public class RollbackPreventionManager {
      * Asynchronously serializes and saves the player's full inventory to prevent rollback.
      */
     public void saveSnapshotAsync(Player player, String triggerReason) {
-        if (player == null || !player.isOnline()) return;
+        if (player == null) return;
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(plugin, () -> saveSnapshotAsync(player, triggerReason));
+            return;
+        }
+        if (!player.isOnline()) return;
 
         // If plugin is disabling or shutdown, execute synchronously
         if (!plugin.isEnabled() || "SERVER_SHUTDOWN".equals(triggerReason)) {
@@ -50,9 +55,9 @@ public class RollbackPreventionManager {
         }
         lastSaveTimestamp.put(player.getUniqueId(), now);
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            saveSnapshotSync(player, triggerReason);
-        });
+        Snapshot snapshot = captureSnapshot(player, triggerReason, now);
+        if (snapshot == null) return;
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> storeSnapshot(snapshot));
     }
 
     /**
@@ -60,24 +65,31 @@ public class RollbackPreventionManager {
      * Safe to call during onDisable() when schedulers are rejected.
      */
     public void saveSnapshotSync(Player player, String triggerReason) {
-        if (player == null) return;
+        if (player == null || !Bukkit.isPrimaryThread()) return;
+        Snapshot snapshot = captureSnapshot(player, triggerReason, System.currentTimeMillis());
+        if (snapshot != null) storeSnapshot(snapshot);
+    }
 
-        long now = System.currentTimeMillis();
-        ItemStack[] contents = player.getInventory().getContents().clone();
-        ItemStack[] armor = player.getInventory().getArmorContents().clone();
-        ItemStack mainHand = player.getInventory().getItemInMainHand();
-        String heldName = (mainHand.getType().isAir()) ? "AIR" : mainHand.getType().name();
-        String worldName = player.getWorld().getName();
-        double x = player.getLocation().getX();
-        double y = player.getLocation().getY();
-        double z = player.getLocation().getZ();
-        UUID uuid = player.getUniqueId();
-        String name = player.getName();
-
+    private Snapshot captureSnapshot(Player player, String triggerReason, long savedAt) {
         try {
-            String invBase64 = itemStackArrayToBase64(contents);
-            String armorBase64 = itemStackArrayToBase64(armor);
+            ItemStack[] contents = player.getInventory().getContents().clone();
+            ItemStack[] armor = player.getInventory().getArmorContents().clone();
+            ItemStack mainHand = player.getInventory().getItemInMainHand();
+            String heldName = mainHand.getType().isAir() ? "AIR" : mainHand.getType().name();
+            String worldName = player.getWorld().getName();
+            double x = player.getLocation().getX();
+            double y = player.getLocation().getY();
+            double z = player.getLocation().getZ();
+            return new Snapshot(player.getUniqueId(), player.getName(), savedAt, heldName, worldName, x, y, z,
+                    itemStackArrayToBase64(contents), itemStackArrayToBase64(armor), triggerReason);
+        } catch (Exception e) {
+            plugin.getLogger().warning("[RollbackPrevention] Failed to capture snapshot for " + player.getName() + ": " + e.getMessage());
+            return null;
+        }
+    }
 
+    private void storeSnapshot(Snapshot snapshot) {
+        try {
             Connection conn = plugin.getDatabaseManager().getConnection();
             if (conn == null || conn.isClosed()) return;
 
@@ -86,22 +98,25 @@ public class RollbackPreventionManager {
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             try (PreparedStatement ps = conn.prepareStatement(query)) {
-                ps.setString(1, uuid.toString());
-                ps.setString(2, name);
-                ps.setString(3, invBase64);
-                ps.setString(4, armorBase64);
-                ps.setString(5, heldName);
-                ps.setLong(6, now);
-                ps.setString(7, worldName);
-                ps.setDouble(8, x);
-                ps.setDouble(9, y);
-                ps.setDouble(10, z);
+                ps.setString(1, snapshot.uuid().toString());
+                ps.setString(2, snapshot.name());
+                ps.setString(3, snapshot.inventoryData());
+                ps.setString(4, snapshot.armorData());
+                ps.setString(5, snapshot.heldItem());
+                ps.setLong(6, snapshot.savedAt());
+                ps.setString(7, snapshot.worldName());
+                ps.setDouble(8, snapshot.x());
+                ps.setDouble(9, snapshot.y());
+                ps.setDouble(10, snapshot.z());
                 ps.executeUpdate();
             }
         } catch (Exception e) {
-            plugin.getLogger().warning("[RollbackPrevention] Failed to persist snapshot for " + name + ": " + e.getMessage());
+            plugin.getLogger().warning("[RollbackPrevention] Failed to persist snapshot for " + snapshot.name() + ": " + e.getMessage());
         }
     }
+
+    private record Snapshot(UUID uuid, String name, long savedAt, String heldItem, String worldName,
+                            double x, double y, double z, String inventoryData, String armorData, String triggerReason) { }
 
     /**
      * Restores a player's inventory from the vault (for OP / crash recovery).
@@ -120,13 +135,10 @@ public class RollbackPreventionManager {
 
                         ItemStack[] contents = itemStackArrayFromBase64(invBase64);
                         ItemStack[] armor = itemStackArrayFromBase64(armorBase64);
-
-                        if (contents != null) {
-                            player.getInventory().setContents(contents);
-                        }
-                        if (armor != null) {
-                            player.getInventory().setArmorContents(armor);
-                        }
+                        // Do not apply a malformed or truncated vault record as an empty inventory.
+                        if (contents == null || armor == null) return false;
+                        player.getInventory().setContents(contents);
+                        player.getInventory().setArmorContents(armor);
                         return true;
                     }
                 }
@@ -153,18 +165,23 @@ public class RollbackPreventionManager {
     }
 
     public static ItemStack[] itemStackArrayFromBase64(String data) {
-        if (data == null || data.isEmpty()) return new ItemStack[0];
+        if (data == null || data.isEmpty() || data.length() > 1_000_000) return null;
         try {
             ByteArrayInputStream inputStream = new ByteArrayInputStream(Base64Coder.decodeLines(data));
             BukkitObjectInputStream dataInput = new BukkitObjectInputStream(inputStream);
-            ItemStack[] items = new ItemStack[dataInput.readInt()];
+            int size = dataInput.readInt();
+            if (size < 0 || size > 128) {
+                dataInput.close();
+                return null;
+            }
+            ItemStack[] items = new ItemStack[size];
             for (int i = 0; i < items.length; i++) {
                 items[i] = (ItemStack) dataInput.readObject();
             }
             dataInput.close();
             return items;
         } catch (Exception e) {
-            return new ItemStack[0];
+            return null;
         }
     }
 }

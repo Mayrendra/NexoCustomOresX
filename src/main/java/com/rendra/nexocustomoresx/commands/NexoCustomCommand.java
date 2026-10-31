@@ -127,28 +127,50 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(Component.text("Scan radius must be between 1 and 5 chunks.", NamedTextColor.RED));
                     return true;
                 }
-                p.sendMessage(Component.text("🔍 Scanning " + ((radius * 2 + 1) * (radius * 2 + 1)) + " chunks for suspicious custom ore clusters...", NamedTextColor.AQUA));
-
-                int customBlocksFound = 0;
+                p.sendMessage(Component.text("🔍 Scanning already-loaded chunks within " + radius + " chunks. This runs incrementally to avoid server lag.", NamedTextColor.AQUA));
                 Chunk center = p.getLocation().getChunk();
                 World world = p.getWorld();
-
+                java.util.List<int[]> loadedChunks = new java.util.ArrayList<>();
                 for (int cx = center.getX() - radius; cx <= center.getX() + radius; cx++) {
                     for (int cz = center.getZ() - radius; cz <= center.getZ() + radius; cz++) {
-                        Chunk c = world.getChunkAt(cx, cz);
+                        if (world.isChunkLoaded(cx, cz)) loadedChunks.add(new int[]{cx, cz});
+                    }
+                }
+                final int[] cursor = {0};
+                final int[] scanY = {world.getMinHeight()};
+                final int[] customBlocksFound = {0};
+                final int[] scannedChunks = {0};
+                Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+                    if (!p.isOnline() || !p.getWorld().equals(world)) {
+                        task.cancel();
+                        return;
+                    }
+                    if (cursor[0] >= loadedChunks.size()) {
+                        task.cancel();
+                        p.sendMessage(Component.text("✔ Scan complete: " + customBlocksFound[0] + " custom ore blocks in " + scannedChunks[0] + " already-loaded chunks. This scan does not certify dupe-free status.", NamedTextColor.GREEN));
+                        return;
+                    }
+                    int[] coords = loadedChunks.get(cursor[0]++);
+                    if (!world.isChunkLoaded(coords[0], coords[1])) {
+                        scanY[0] = world.getMinHeight();
+                        return;
+                    }
+                    Chunk chunk = world.getChunkAt(coords[0], coords[1]);
+                    if (scanY[0] == world.getMinHeight()) scannedChunks[0]++;
+                    int endY = Math.min(scanY[0] + 16, world.getMaxHeight());
+                    for (int y = scanY[0]; y < endY; y++) {
                         for (int x = 0; x < 16; x++) {
                             for (int z = 0; z < 16; z++) {
-                                for (int y = world.getMinHeight(); y < world.getMaxHeight(); y += 8) {
-                                    Block b = c.getBlock(x, y, z);
-                                    if (NexoHook.isCustomBlock(b)) {
-                                        customBlocksFound++;
-                                    }
-                                }
+                                if (NexoHook.isCustomBlock(chunk.getBlock(x, y, z))) customBlocksFound[0]++;
                             }
                         }
                     }
-                }
-                p.sendMessage(Component.text("✔ Scan complete: " + customBlocksFound + " custom ore nodes registered in vicinity. Zero illegal dupe anomalies.", NamedTextColor.GREEN));
+                    if (endY >= world.getMaxHeight()) scanY[0] = world.getMinHeight();
+                    else {
+                        scanY[0] = endY;
+                        cursor[0]--;
+                    }
+                }, 1L, 1L);
                 return true;
             }
 
@@ -336,7 +358,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
 
             case "reload" -> {
                 plugin.reloadAllConfigurations();
-                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.4.0 reloaded successfully! (Configs, ores.yml, design tokens, locales)", NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.6.0 reloaded successfully! (Configs, ores.yml, menus, design tokens, locales)", NamedTextColor.GREEN));
                 return true;
             }
 

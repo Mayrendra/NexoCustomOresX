@@ -1,0 +1,58 @@
+# UI layout. Change slot numbers here without editing Java. Valid 6-row inventory slots: 0..53.
+player-dashboard:
+  slots:
+    wiki: 20
+    worlds: 22
+    theme: 24
+    language: 29
+    operator: 33
+    close: 49
+encyclopedia:
+  slots: { back: 45, close: 49 }
+worlds:
+  slots:
+    aurium: 11
+    sunstone: 13
+    moonstone: 15
+    frostite: 29
+    voidite: 33
+    back: 45
+    close: 49
+themes:
+  slots:
+    royal_gold: 11
+    solar_flame: 13
+    lunar_cyan: 15
+    cryo_frost: 29
+    abyssal_void: 31
+    cyberpunk_neon: 33
+    back: 45
+    close: 49
+languages:
+  slots:
+    en_US: 10
+    id_ID: 11
+    zh_CN: 12
+    es_ES: 13
+    ru_RU: 14
+    ja_JP: 15
+    de_DE: 16
+    fr_FR: 19
+    pt_BR: 20
+    ko_KR: 21
+    vi_VN: 22
+    th_TH: 23
+    ar_SA: 24
+    tr_TR: 25
+    back: 45
+    close: 49
+operator:
+  slots:
+    antivirus: 11
+    scan: 13
+    cycle: 15
+    rollback: 29
+    ores_reload: 31
+    theme: 33
+    reload: 45
+    close: 49
