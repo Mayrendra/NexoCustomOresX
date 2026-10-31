@@ -1,4 +1,4 @@
-# NexoCustomOresX v1.3.0
+# NexoCustomOresX v1.4.0
 **Author: By Rendra**
 
 Plugin bridge Minecraft modern berperforma tinggi yang mengintegrasikan **Nexo**, **MMOItems**, **WorldGuard 7.x**, dan **Geyser Bedrock crossplay** dengan **In-Game Custom RPG Profile & Dashboard GUI (Matching 100% dengan Layout Referensi In-Game, Tanpa Book UI)**, **Tabel Spesifikasi Custom Ores Resmi**, **Rotasi 3 Dunia Custom 24 Jam (World Border 5000x5000)**, **Master Konfigurasi `ores.yml`**, **Sistem Anti-Dupe & Cybersecurity Shield**, dan **Anti-Rollback Database Vault**.
@@ -178,3 +178,11 @@ Antarmuka in-game kini mereplikasi struktur visual dari referensi kartu profil:
    - 5 Dunia custom bertema ore (`world_aurium_highlands`, `world_sunstone_barrens`, `world_moonstone_caverns`, `world_frostite_glacier`, `world_voidite_abyss`) dengan batas border 5000x5000.
    - Custom ores otomatis diinjeksi ke worldgen saat chunk baru dibentuk.
    - Resource pack Nexo untuk Java dan Bedrock Geyser otomatis terpasang.
+
+## v1.4 notes
+
+- Fixes the MiniMessage formatting exception in the `/customores stats` dashboard path.
+- Loads ore definitions from the supplied top-level Nexo `ores.yml` structure and uses their configured height and vein values during new chunk generation.
+- Places registered Nexo blocks through the Nexo block API when available.
+- The source archive includes the five pre-generated themed world archives and Nexo resource-pack assets.
+- Build: `mvn -DskipTests package` (Java 21+).

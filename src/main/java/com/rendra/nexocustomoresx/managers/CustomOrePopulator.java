@@ -1,7 +1,10 @@
 package com.rendra.nexocustomoresx.managers;
 
 import com.rendra.nexocustomoresx.NexoCustomOresX;
+import com.rendra.nexocustomoresx.hooks.NexoHook;
 import org.bukkit.Material;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
@@ -24,41 +27,37 @@ public class CustomOrePopulator extends BlockPopulator {
     @Override
     public void populate(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, LimitedRegion limitedRegion) {
         String worldName = worldInfo.getName().toLowerCase();
+        String oreId = switch (worldName) {
+            case String n when n.contains("aurium") || n.contains("highlands") -> "aurium_ore";
+            case String n when n.contains("sunstone") || n.contains("barrens") -> "sunstone_ore";
+            case String n when n.contains("moonstone") || n.contains("caverns") -> "moonstone_ore";
+            case String n when n.contains("frostite") || n.contains("glacier") -> "frostite_ore";
+            case String n when n.contains("voidite") || n.contains("abyss") -> "voidite_ore";
+            default -> null;
+        };
+        if (oreId == null) return;
 
-        // 1. Aurium Generation (Aurium Highlands & Overworld)
-        if (worldName.contains("aurium") || worldName.contains("highlands")) {
-            generateVeins(random, chunkX, chunkZ, limitedRegion, -16, 48, 6, 8, Material.NOTE_BLOCK);
+        OreConfigManager.OreDefinition ore = plugin.getOreConfigManager().getOreDefinition(oreId);
+        if (ore == null || !ore.enabled()) {
+            plugin.getLogger().warning("No enabled world generation settings found for " + oreId + " (world " + worldName + ").");
+            return;
         }
 
-        // 2. Sunstone Generation (Sunstone Barrens & Desert)
-        if (worldName.contains("sunstone") || worldName.contains("barrens")) {
-            generateVeins(random, chunkX, chunkZ, limitedRegion, 10, 80, 5, 6, Material.NOTE_BLOCK);
-        }
-
-        // 3. Moonstone Generation (Moonstone Caverns & Deep Peaks)
-        if (worldName.contains("moonstone") || worldName.contains("caverns")) {
-            generateVeins(random, chunkX, chunkZ, limitedRegion, 90, 256, 4, 4, Material.NOTE_BLOCK);
-        }
-
-        // 4. Frostite Generation (Frostite Glacier & Snowy Peaks)
-        if (worldName.contains("frostite") || worldName.contains("glacier")) {
-            generateVeins(random, chunkX, chunkZ, limitedRegion, 60, 256, 5, 5, Material.NOTE_BLOCK);
-        }
-
-        // 5. Voidite Generation (Voidite Abyss & Deep Bedrock)
-        if (worldName.contains("voidite") || worldName.contains("abyss")) {
-            generateVeins(random, chunkX, chunkZ, limitedRegion, -64, -40, 3, 2, Material.NOTE_BLOCK);
-        }
+        int minY = Math.max(worldInfo.getMinHeight(), ore.minY());
+        int maxY = Math.min(worldInfo.getMaxHeight() - 1, ore.maxY());
+        if (maxY < minY) return;
+        generateVeins(random, chunkX, chunkZ, limitedRegion, minY, maxY,
+                ore.veinSize(), ore.veinsPerChunk(), Material.NOTE_BLOCK, ore.id());
     }
 
     private void generateVeins(Random random, int chunkX, int chunkZ, LimitedRegion region,
-                               int minY, int maxY, int veinSize, int veinsPerChunk, Material target) {
+                               int minY, int maxY, int veinSize, int veinsPerChunk, Material target, String itemId) {
         int startX = chunkX << 4;
         int startZ = chunkZ << 4;
 
         for (int i = 0; i < veinsPerChunk; i++) {
             int x = startX + random.nextInt(16);
-            int y = minY + random.nextInt(Math.max(1, maxY - minY));
+            int y = minY + random.nextInt(Math.max(1, maxY - minY + 1));
             int z = startZ + random.nextInt(16);
 
             for (int v = 0; v < veinSize; v++) {
@@ -69,7 +68,10 @@ public class CustomOrePopulator extends BlockPopulator {
                 if (region.isInRegion(vx, vy, vz)) {
                     Material current = region.getType(vx, vy, vz);
                     if (isReplaceable(current)) {
-                        region.setType(vx, vy, vz, target);
+                        Location location = new Location(Bukkit.getWorld(region.getWorld().getName()), vx, vy, vz);
+                        if (!NexoHook.placeCustomBlock(itemId, location)) {
+                            region.setType(vx, vy, vz, target);
+                        }
                     }
                 }
             }

@@ -2,6 +2,7 @@ package com.rendra.nexocustomoresx.hooks;
 
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
+import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
@@ -44,6 +45,18 @@ public class NexoHook {
         try {
             Method m = nexoBlocksClass.getMethod("isCustomBlock", Block.class);
             return (boolean) m.invoke(null, block);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Places a registered Nexo block at a generated ore location. */
+    public static boolean placeCustomBlock(String itemId, Location location) {
+        if (!nexoAvailable || itemId == null || location == null) return false;
+        try {
+            Method place = nexoBlocksClass.getMethod("place", String.class, Location.class);
+            Object result = place.invoke(null, itemId, location);
+            return !(result instanceof Boolean placed) || placed;
         } catch (Exception e) {
             return false;
         }

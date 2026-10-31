@@ -209,7 +209,7 @@ public class CustomGUIListener implements Listener {
             } else if (slot == 45) {
                 // Reload all
                 plugin.reloadAllConfigurations();
-                player.sendMessage(Component.text("✔ NexoCustomOresX v1.3 reloaded successfully!", NamedTextColor.GREEN));
+                player.sendMessage(Component.text("✔ NexoCustomOresX v1.4 reloaded successfully!", NamedTextColor.GREEN));
                 player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.5f);
             } else if (slot == 49) {
                 player.closeInventory();

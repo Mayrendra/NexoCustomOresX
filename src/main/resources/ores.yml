@@ -1,149 +1,385 @@
 # ==============================================================
-# NexoCustomOresX - Custom Ores Master Configuration (ores.yml)
-# Author: By Rendra
-# Configure mining properties, worldgen, tool tiers, XP, and MMOItems links.
+# NEXO CUSTOM ORES CONFIGURATION (v1.3 - Fixed for Nexo 1.29.1)
+# 5 Custom Ores with Stone & Deepslate Variants + Worldgen
 # ==============================================================
 
-ores:
-  aurium:
-    enabled: true
-    display_name: "<gradient:#FFE040:#DF9B00><bold>Aurium Ore</bold></gradient>"
-    description: "Surface down to Y 0. Tier 2 Weapons & Rough Gems."
+# ----------------- AURIUM ORE -----------------
+aurium_ore:
+  itemname: "<gradient:#FFE040:#DF9B00><bold>Aurium Ore</bold></gradient>"
+  Lore:
+    - "<gray>A shimmering, high-conductivity golden mineral."
+    - "<dark_gray>Tier: Mid-Tier (Overworld)"
+  Item:
+    material: NOTE_BLOCK
+  Pack:
+    parent_model: "block/cube_all"
+    texture: "nexo:block/ores/aurium_ore"
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3.5
+      blast_resistance: 3.0
+      requires_tool: true
+      tool_type: PICKAXE
+      minimum_tool_tier: IRON
+      drop:
+        silktouch: false
+        minimal_type: IRON
+        loots:
+          - nexo_item: raw_aurium
+            min_amount: 1
+            max_amount: 2
+            fortune: true
     worldgen:
-      min_y: -16
-      max_y: 48
       vein_size: 6
       veins_per_chunk: 8
-      biomes: [] # All biomes
-    mining:
-      hardness: 3.5
-      required_tool_tier: "IRON"
-      xp_min: 2
-      xp_max: 5
-      sound_effect: "ENTITY_EXPERIENCE_ORB_PICKUP"
-      particle_effect: "WAX_ON"
-    mmoitems:
-      weapon_type: "SWORD"
-      weapon_id: "AURIUM_BLADE"
-      weapon_tier: "TIER_2"
-      gem_type: "ROUGH_AMBER_GEM"
-      gem_category: "ROUGH"
-      material_drop: "AURIUM_CHUNK"
+      min_height: -16
+      max_height: 48
+      biomes: []
+      replace:
+        - "minecraft:stone"
+        - "minecraft:andesite"
+        - "minecraft:diorite"
+        - "minecraft:granite"
 
-  sunstone:
-    enabled: true
-    display_name: "<gradient:#FF5500:#FFDD66><bold>Sunstone Ore</bold></gradient>"
-    description: "Deserts & Badlands. Tier 3 Weapons & Attack Gems."
+aurium_deepslate_ore:
+  itemname: "<gradient:#FFE040:#DF9B00><bold>Deepslate Aurium Ore</bold></gradient>"
+  Lore:
+    - "<gray>Dense aurium encased in tough deepslate."
+    - "<dark_gray>Tier: Mid-Tier (Overworld Depths)"
+  Item:
+    material: NOTE_BLOCK
+  Pack:
+    parent_model: "block/cube_all"
+    texture: "nexo:block/ores/aurium_deepslate_ore"
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 4.5
+      blast_resistance: 3.0
+      requires_tool: true
+      tool_type: PICKAXE
+      minimum_tool_tier: IRON
+      drop:
+        silktouch: false
+        minimal_type: IRON
+        loots:
+          - nexo_item: raw_aurium
+            min_amount: 1
+            max_amount: 2
+            fortune: true
     worldgen:
-      min_y: 10
-      max_y: 80
+      vein_size: 6
+      veins_per_chunk: 6
+      min_height: -64
+      max_height: 0
+      biomes: []
+      replace:
+        - "minecraft:deepslate"
+        - "minecraft:tuff"
+
+# ----------------- SUNSTONE ORE -----------------
+sunstone_ore:
+  itemname: "<gradient:#FF5500:#FFAA00><bold>Sunstone Ore</bold></gradient>"
+  Lore:
+    - "<gray>Warm solar ore found in sun-baked lands."
+    - "<gold>Tier: Offensive Attack Weapon Tier"
+  Item:
+    material: NOTE_BLOCK
+  Pack:
+    parent_model: "block/cube_all"
+    texture: "nexo:block/ores/sunstone_ore"
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 4.0
+      blast_resistance: 4.0
+      requires_tool: true
+      tool_type: PICKAXE
+      minimum_tool_tier: IRON
+      drop:
+        silktouch: false
+        minimal_type: IRON
+        loots:
+          - nexo_item: sunstone_gem
+            min_amount: 1
+            max_amount: 1
+            fortune: true
+    worldgen:
       vein_size: 5
       veins_per_chunk: 6
+      min_height: 10
+      max_height: 80
       biomes:
         - "minecraft:desert"
         - "minecraft:badlands"
         - "minecraft:eroded_badlands"
         - "minecraft:wooded_badlands"
         - "minecraft:nether_wastes"
-    mining:
-      hardness: 4.0
-      required_tool_tier: "IRON"
-      xp_min: 4
-      xp_max: 8
-      sound_effect: "BLOCK_FIRE_EXTINGUISH"
-      particle_effect: "FLAME"
-    mmoitems:
-      weapon_type: "SWORD"
-      weapon_id: "SUNSTONE_SCIMITAR"
-      weapon_tier: "TIER_3"
-      gem_type: "SOLAR_STRIKE_GEM"
-      gem_category: "ATTACK"
-      material_drop: "SUNSTONE_CRYSTAL"
+      replace:
+        - "minecraft:stone"
+        - "minecraft:terracotta"
+        - "minecraft:sandstone"
 
-  moonstone:
-    enabled: true
-    display_name: "<gradient:#A0F0FF:#FFFFFF><bold>Moonstone Ore</bold></gradient>"
-    description: "Deep caves (Night). Armor & Defense Gems."
+sunstone_deepslate_ore:
+  itemname: "<gradient:#FF5500:#FFAA00><bold>Deepslate Sunstone Ore</bold></gradient>"
+  Lore:
+    - "<gray>Compressed sunstone deep under hot desert roots."
+    - "<gold>Tier: Offensive Attack Weapon Tier"
+  Item:
+    material: NOTE_BLOCK
+  Pack:
+    parent_model: "block/cube_all"
+    texture: "nexo:block/ores/sunstone_deepslate_ore"
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 5.0
+      blast_resistance: 4.0
+      requires_tool: true
+      tool_type: PICKAXE
+      minimum_tool_tier: IRON
+      drop:
+        silktouch: false
+        minimal_type: IRON
+        loots:
+          - nexo_item: sunstone_gem
+            min_amount: 1
+            max_amount: 2
+            fortune: true
     worldgen:
-      min_y: 90
-      max_y: 256
       vein_size: 4
       veins_per_chunk: 4
+      min_height: -64
+      max_height: 0
+      biomes:
+        - "minecraft:desert"
+        - "minecraft:badlands"
+      replace:
+        - "minecraft:deepslate"
+
+# ----------------- MOONSTONE ORE -----------------
+moonstone_ore:
+  itemname: "<gradient:#A0F0FF:#FFFFFF><bold>Moonstone Ore</bold></gradient>"
+  Lore:
+    - "<gray>A luminescent crystal ore that shines brighter in deep caves."
+    - "<aqua>Tier: Defensive Armor & Shielding Tier"
+  Item:
+    material: NOTE_BLOCK
+  Pack:
+    parent_model: "block/cube_all"
+    texture: "nexo:block/ores/moonstone_ore"
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 4.5
+      blast_resistance: 4.5
+      requires_tool: true
+      tool_type: PICKAXE
+      minimum_tool_tier: DIAMOND
+      drop:
+        silktouch: false
+        minimal_type: DIAMOND
+        loots:
+          - nexo_item: moonstone_shard
+            min_amount: 1
+            max_amount: 3
+            fortune: true
+    worldgen:
+      vein_size: 4
+      veins_per_chunk: 4
+      min_height: 90
+      max_height: 256
       biomes:
         - "minecraft:jagged_peaks"
+        - "minecraft:frozen_peaks"
         - "minecraft:stony_peaks"
         - "minecraft:meadow"
-        - "minecraft:frozen_peaks"
-    mining:
-      hardness: 4.5
-      required_tool_tier: "DIAMOND"
-      xp_min: 6
-      xp_max: 12
-      sound_effect: "BLOCK_AMETHYST_BLOCK_CHIME"
-      particle_effect: "END_ROD"
-    mmoitems:
-      weapon_type: "ARMOR"
-      weapon_id: "MOONSTONE_CHESTPLATE"
-      weapon_tier: "TIER_3"
-      gem_type: "LUNAR_AEGIS_GEM"
-      gem_category: "DEFENSE"
-      material_drop: "MOONSTONE_SHARD"
+      replace:
+        - "minecraft:stone"
 
-  frostite:
-    enabled: true
-    display_name: "<gradient:#DFF6FF:#5EC4FF><bold>Frostite Ore</bold></gradient>"
-    description: "Tundra & Ice Mountains. Control Gems (Slow, Freeze CC)."
+moonstone_deepslate_ore:
+  itemname: "<gradient:#A0F0FF:#FFFFFF><bold>Deepslate Moonstone Ore</bold></gradient>"
+  Lore:
+    - "<gray>Deep abyssal moonstone encased in hard bedrock-level deepslate."
+    - "<aqua>Tier: Defensive Armor & Shielding Tier"
+  Item:
+    material: NOTE_BLOCK
+  Pack:
+    parent_model: "block/cube_all"
+    texture: "nexo:block/ores/moonstone_deepslate_ore"
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 5.5
+      blast_resistance: 5.0
+      requires_tool: true
+      tool_type: PICKAXE
+      minimum_tool_tier: DIAMOND
+      drop:
+        silktouch: false
+        minimal_type: DIAMOND
+        loots:
+          - nexo_item: moonstone_shard
+            min_amount: 1
+            max_amount: 3
+            fortune: true
     worldgen:
-      min_y: 60
-      max_y: 256
+      vein_size: 3
+      veins_per_chunk: 3
+      min_height: -64
+      max_height: 0
+      biomes: []
+      replace:
+        - "minecraft:deepslate"
+
+# ----------------- FROSTITE ORE -----------------
+frostite_ore:
+  itemname: "<gradient:#DFF6FF:#5EC4FF><bold>Frostite Ore</bold></gradient>"
+  Lore:
+    - "<gray>A sub-zero cryo ore that chills hands upon touch."
+    - "<blue>Tier: Glacial Control & Freeze Tier"
+  Item:
+    material: NOTE_BLOCK
+  Pack:
+    parent_model: "block/cube_all"
+    texture: "nexo:block/ores/frostite_ore"
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 4.0
+      blast_resistance: 3.5
+      requires_tool: true
+      tool_type: PICKAXE
+      minimum_tool_tier: IRON
+      drop:
+        silktouch: false
+        minimal_type: IRON
+        loots:
+          - nexo_item: raw_frostite
+            min_amount: 1
+            max_amount: 2
+            fortune: true
+    worldgen:
       vein_size: 5
       veins_per_chunk: 5
+      min_height: 60
+      max_height: 256
       biomes:
         - "minecraft:snowy_plains"
         - "minecraft:snowy_slopes"
         - "minecraft:frozen_peaks"
         - "minecraft:snowy_taiga"
         - "minecraft:ice_spikes"
-    mining:
-      hardness: 4.0
-      required_tool_tier: "IRON"
-      xp_min: 5
-      xp_max: 9
-      sound_effect: "BLOCK_GLASS_BREAK"
-      particle_effect: "SNOWFLAKE"
-    mmoitems:
-      weapon_type: "GEM_STONE"
-      weapon_id: "GLACIAL_SLOW_GEM"
-      weapon_tier: "TIER_3"
-      gem_type: "FROSTBITE_GEM"
-      gem_category: "CONTROL"
-      material_drop: "FROSTITE_CLUSTER"
+      replace:
+        - "minecraft:stone"
 
-  voidite:
-    enabled: true
-    display_name: "<gradient:#9D4EDD:#E0AAFF><bold>Voidite Ore</bold></gradient>"
-    description: "Deepest (below Y -40), rare. Tier 4 Weapons & Radiant Gems."
+frostite_deepslate_ore:
+  itemname: "<gradient:#DFF6FF:#5EC4FF><bold>Deepslate Frostite Ore</bold></gradient>"
+  Lore:
+    - "<gray>Glacial frostite locked deep below permafrost rock."
+    - "<blue>Tier: Glacial Control & Freeze Tier"
+  Item:
+    material: NOTE_BLOCK
+  Pack:
+    parent_model: "block/cube_all"
+    texture: "nexo:block/ores/frostite_deepslate_ore"
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 5.0
+      blast_resistance: 4.0
+      requires_tool: true
+      tool_type: PICKAXE
+      minimum_tool_tier: IRON
+      drop:
+        silktouch: false
+        minimal_type: IRON
+        loots:
+          - nexo_item: raw_frostite
+            min_amount: 1
+            max_amount: 2
+            fortune: true
     worldgen:
-      min_y: -64
-      max_y: -40
+      vein_size: 4
+      veins_per_chunk: 4
+      min_height: -64
+      max_height: 0
+      biomes:
+        - "minecraft:snowy_plains"
+        - "minecraft:snowy_slopes"
+        - "minecraft:frozen_peaks"
+      replace:
+        - "minecraft:deepslate"
+
+# ----------------- VOIDITE ORE -----------------
+voidite_ore:
+  itemname: "<gradient:#4A0E4E:#E1BEE7><bold>Voidite Ore</bold></gradient>"
+  Lore:
+    - "<gray>A reality-bending mineral infused with cosmic dark matter."
+    - "<dark_purple>Tier: Legendary Tier 4 Endgame Weapon"
+  Item:
+    material: NOTE_BLOCK
+  Pack:
+    parent_model: "block/cube_all"
+    texture: "nexo:block/ores/voidite_ore"
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 8.5
+      blast_resistance: 9.0
+      requires_tool: true
+      tool_type: PICKAXE
+      minimum_tool_tier: NETHERITE
+      drop:
+        silktouch: false
+        minimal_type: NETHERITE
+        loots:
+          - nexo_item: voidite_scrap
+            min_amount: 1
+            max_amount: 1
+            fortune: true
+    worldgen:
       vein_size: 3
       veins_per_chunk: 2
-      biomes:
-        - "minecraft:the_end"
-        - "minecraft:small_end_islands"
-        - "minecraft:end_barrens"
-        - "minecraft:end_highlands"
-    mining:
-      hardness: 8.5
-      required_tool_tier: "NETHERITE"
-      xp_min: 15
-      xp_max: 25
-      sound_effect: "ENTITY_ENDER_EYE_DEATH"
-      particle_effect: "PORTAL"
-    mmoitems:
-      weapon_type: "SWORD"
-      weapon_id: "VOID_REAPER"
-      weapon_tier: "TIER_4"
-      gem_type: "RADIANT_VOID_CORE"
-      gem_category: "RADIANT"
-      material_drop: "VOIDITE_SCRAP"
+      min_height: -64
+      max_height: -40
+      biomes: []
+      replace:
+        - "minecraft:deepslate"
+        - "minecraft:bedrock"
+
+voidite_deepslate_ore:
+  itemname: "<gradient:#240046:#E0AAFF><bold>Deepslate Voidite Ore</bold></gradient>"
+  Lore:
+    - "<gray>Voidite embedded in dense abyssal deepslate right above the void."
+    - "<dark_purple>Tier: Legendary Tier 4 Endgame Weapon"
+  Item:
+    material: NOTE_BLOCK
+  Pack:
+    parent_model: "block/cube_all"
+    texture: "nexo:block/ores/voidite_deepslate_ore"
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 9.5
+      blast_resistance: 10.0
+      requires_tool: true
+      tool_type: PICKAXE
+      minimum_tool_tier: NETHERITE
+      drop:
+        silktouch: false
+        minimal_type: NETHERITE
+        loots:
+          - nexo_item: voidite_scrap
+            min_amount: 1
+            max_amount: 1
+            fortune: true
+    worldgen:
+      vein_size: 3
+      veins_per_chunk: 2
+      min_height: -64
+      max_height: -40
+      biomes: []
+      replace:
+        - "minecraft:deepslate"

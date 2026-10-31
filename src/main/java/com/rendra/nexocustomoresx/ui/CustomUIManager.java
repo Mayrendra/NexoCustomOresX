@@ -23,7 +23,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * 100% In-Game Custom Inventory GUI System for NexoCustomOresX v1.3.
+ * 100% In-Game Custom Inventory GUI System for NexoCustomOresX v1.4.
  * Replaces Book UI with an RPG Profile & Dashboard GUI styled directly from player profile reference.
  */
 public class CustomUIManager {
@@ -81,7 +81,7 @@ public class CustomUIManager {
             ));
             List<Component> lore = new ArrayList<>();
             lore.add(MiniMessage.miniMessage().deserialize("<gray>Title:</gray> <gold>" + (mined >= 100 ? "Grand Geologist" : (mined >= 20 ? "Ore Prospector" : "None")) + "</gold>    <gray>📅 Since:</gray> <yellow>" + dateStr + "</yellow>"));
-            lore.add(MiniMessage.miniMessage().deserialize("<gray>Rank:</gray> <white>" + (player.isOp() ? "§cADMIN / OP" : "default") + "</white>        <gray>🔥 Streak:</gray> <yellow>1 day streak</yellow>"));
+            lore.add(MiniMessage.miniMessage().deserialize("<gray>Rank:</gray> " + (player.isOp() ? "<red>ADMIN / OP</red>" : "<white>default</white>") + "        <gray>🔥 Streak:</gray> <yellow>1 day streak</yellow>"));
             lore.add(MiniMessage.miniMessage().deserialize("<gray>Team:</gray> <white>-</white>              <gray>⏱ Played:</gray> <yellow>2h 23m played</yellow>"));
             lore.add(MiniMessage.miniMessage().deserialize("<gray>Status:</gray> <green>Online ●</green>        <gray>✔ Ping:</gray> <green>" + ping + " ms</green>"));
             lore.add(Component.empty());

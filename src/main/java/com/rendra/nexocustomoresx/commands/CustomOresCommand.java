@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dedicated Player Command Interface for NexoCustomOresX v1.3 (/customores, /oremenu, /oreportal, /ores).
+ * Dedicated Player Command Interface for NexoCustomOresX v1.4 (/customores, /oremenu, /oreportal, /ores).
  * Opens In-Game RPG Profile & Custom GUI Dashboard (No Book UI).
  */
 public class CustomOresCommand implements CommandExecutor, TabCompleter {

@@ -114,7 +114,19 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(Component.text("Only players can execute a spatial chunk scan.", NamedTextColor.RED));
                     return true;
                 }
-                int radius = (args.length >= 2) ? Math.min(Integer.parseInt(args[1]), 5) : 2;
+                int radius = 2;
+                if (args.length >= 2) {
+                    try {
+                        radius = Integer.parseInt(args[1]);
+                    } catch (NumberFormatException ex) {
+                        sender.sendMessage(Component.text("Usage: /nexocustom scan <radius 1-5>", NamedTextColor.RED));
+                        return true;
+                    }
+                }
+                if (radius < 1 || radius > 5) {
+                    sender.sendMessage(Component.text("Scan radius must be between 1 and 5 chunks.", NamedTextColor.RED));
+                    return true;
+                }
                 p.sendMessage(Component.text("🔍 Scanning " + ((radius * 2 + 1) * (radius * 2 + 1)) + " chunks for suspicious custom ore clusters...", NamedTextColor.AQUA));
 
                 int customBlocksFound = 0;
@@ -210,7 +222,17 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(Component.text("World not loaded.", NamedTextColor.RED));
                     return true;
                 }
-                double size = Math.min(5000.0, Double.parseDouble(args[2]));
+                double size;
+                try {
+                    size = Double.parseDouble(args[2]);
+                } catch (NumberFormatException ex) {
+                    sender.sendMessage(Component.text("World border size must be a number from 1 to 5000.", NamedTextColor.RED));
+                    return true;
+                }
+                if (!Double.isFinite(size) || size < 1 || size > 5000) {
+                    sender.sendMessage(Component.text("World border size must be between 1 and 5000.", NamedTextColor.RED));
+                    return true;
+                }
                 w.getWorldBorder().setSize(size);
                 sender.sendMessage(Component.text("✔ Set WorldBorder for " + wName + " to " + size + "x" + size, NamedTextColor.GREEN));
                 return true;
@@ -260,7 +282,12 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                     }
                 } else if (themeSub.equals("setserver") && args.length >= 3) {
                     String targetTheme = args[2].toUpperCase(Locale.ROOT);
-                    plugin.getDesignSystemManager().setServerDefaultTheme(targetTheme);
+                    if (plugin.getDesignSystemManager().getTheme(targetTheme).id().equalsIgnoreCase(targetTheme)) {
+                        plugin.getDesignSystemManager().setServerDefaultTheme(targetTheme);
+                    } else {
+                        sender.sendMessage(Component.text("Unknown theme: " + targetTheme, NamedTextColor.RED));
+                        return true;
+                    }
                     sender.sendMessage(Component.text("✔ Server default UI design theme set to: " + targetTheme, NamedTextColor.GREEN));
                 } else if (themeSub.equals("builder") || themeSub.equals("gui")) {
                     if (sender instanceof Player p) {
@@ -285,7 +312,16 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                 String itemId = args[2].toLowerCase(Locale.ROOT);
                 int amount = 1;
                 if (args.length >= 4) {
-                    try { amount = Integer.parseInt(args[3]); } catch (NumberFormatException ignored) {}
+                    try {
+                        amount = Integer.parseInt(args[3]);
+                    } catch (NumberFormatException ex) {
+                        sender.sendMessage(Component.text("Amount must be a number from 1 to 64.", NamedTextColor.RED));
+                        return true;
+                    }
+                }
+                if (amount < 1 || amount > 64) {
+                    sender.sendMessage(Component.text("Amount must be between 1 and 64.", NamedTextColor.RED));
+                    return true;
                 }
                 ItemStack item = NexoHook.getItem(itemId);
                 if (item == null) {
@@ -300,7 +336,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
 
             case "reload" -> {
                 plugin.reloadAllConfigurations();
-                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.2.0 reloaded successfully! (All configs, ores.yml, worlds.yml, design tokens, locales)", NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.4.0 reloaded successfully! (Configs, ores.yml, design tokens, locales)", NamedTextColor.GREEN));
                 return true;
             }
 

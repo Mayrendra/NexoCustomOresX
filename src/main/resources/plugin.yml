@@ -1,9 +1,9 @@
 name: NexoCustomOresX
-version: '1.3.0'
+version: '1.4.0'
 main: com.rendra.nexocustomoresx.NexoCustomOresX
 api-version: '1.21'
 author: Rendra
-description: NexoCustomOresX v1.3 - In-Game Custom GUI Dashboard, Anti-Dupe, Anti-Virus, 24h Rotating Worlds (5000x5000 Border), MMOItems & Nexo Custom Ores.
+description: NexoCustomOresX v1.4 - Player and operator interfaces, custom ore world generation, rotating worlds, MMOItems and Nexo integration.
 softdepend:
   - WorldGuard
   - WorldEdit
@@ -16,7 +16,7 @@ commands:
   nexocustom:
     description: Operator command suite with cyber security, vault rollback, 24h rotation, and ore management
     permission: nexocustomores.admin
-    aliases: [nc, nexoc, nexoadmin]
+    aliases: [nc, nexoc, nexoadmin, nexuscustom]
   customores:
     description: Interactive player web portal, ore encyclopedia, 24h custom worlds, stats, and in-game theme builder
     permission: nexocustomores.player.use

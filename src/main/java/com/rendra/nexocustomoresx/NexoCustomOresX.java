@@ -135,12 +135,12 @@ public class NexoCustomOresX extends JavaPlugin {
             }
         }, 600L, 600L);
 
-        getLogger().info("✔ NexoCustomOresX v1.3.0 initialized successfully. In-Game Custom GUI & Security Engine Active.");
+        getLogger().info("✔ NexoCustomOresX v1.4.0 initialized successfully. In-Game Custom GUI & Security Engine Active.");
     }
 
     @Override
     public void onDisable() {
-        getLogger().info("Shutting down NexoCustomOresX v1.3.0. Persisting all online player snapshots synchronously...");
+        getLogger().info("Shutting down NexoCustomOresX v1.4.0. Persisting all online player snapshots synchronously...");
 
         // Synchronously save player snapshots on disable (Prevents IllegalPluginAccessException)
         if (rollbackPreventionManager != null) {
@@ -163,7 +163,7 @@ public class NexoCustomOresX extends JavaPlugin {
                 | |\\  |  __/>  <| |_| | |__| |_| \\__ \\ || (_) | | | | | | | |_| | | |  __/\\__ \\ /  \\\s
                 |_| \\_|\\___/_/\\_\\\\__,_|\\____\\__,_|___/\\__\\___/|_| |_| |_|  \\___/|_|  \\___||___//_/\\_\\
                 =====================================================================================
-                  NexoCustomOresX  v1.3.0
+                  NexoCustomOresX  v1.4.0
                   Author: By Rendra
                   High-Performance Nexo, MMOItems & WorldGuard Engine
                   Bedrock Geyser & Multi-Version (Java 25/26) Support

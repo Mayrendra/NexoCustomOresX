@@ -1,0 +1,91 @@
+# ==============================================================
+# NEXO CUSTOM MINERALS & INGREDIENTS (v1.3 - Fixed for Nexo 1.29.1)
+# ==============================================================
+
+raw_aurium:
+  itemname: "<gradient:#FFE040:#DF9B00>Raw Aurium</gradient>"
+  Lore:
+    - "<gray>A raw chunk of unrefined golden aurium."
+    - "<yellow>Can be smelted in a blast furnace."
+  Item:
+    material: RAW_GOLD
+  Pack:
+    parent_model: "item/generated"
+    texture: "nexo:item/minerals/raw_aurium"
+
+aurium_ingot:
+  itemname: "<gradient:#FFF380:#FFE040><bold>Aurium Ingot</bold></gradient>"
+  Lore:
+    - "<gray>A refined bar of radiant aurium metal."
+    - "<yellow>Used in elite jewelry and golden weapon forging."
+  Item:
+    material: GOLD_INGOT
+  Pack:
+    parent_model: "item/generated"
+    texture: "nexo:item/minerals/aurium_ingot"
+
+sunstone_gem:
+  itemname: "<gradient:#FF5500:#FFDD66><bold>Sunstone Gem</bold></gradient>"
+  Lore:
+    - "<gray>Warm to the touch, radiates steady heat."
+    - "<gold>Used in fiery artifacts and attack weapons."
+  Item:
+    material: EMERALD
+  Pack:
+    parent_model: "item/generated"
+    texture: "nexo:item/minerals/sunstone_gem"
+
+moonstone_shard:
+  itemname: "<gradient:#A0F0FF:#FFFFFF><bold>Moonstone Shard</bold></gradient>"
+  Lore:
+    - "<gray>A prism fragment refracting pale blue moonlight."
+    - "<aqua>Used in high-tier defense armor and enchanting."
+  Item:
+    material: AMETHYST_SHARD
+  Pack:
+    parent_model: "item/generated"
+    texture: "nexo:item/minerals/moonstone_shard"
+
+raw_frostite:
+  itemname: "<gradient:#DFF6FF:#5EC4FF>Raw Frostite</gradient>"
+  Lore:
+    - "<gray>Chilled crystalline cluster that never thaws."
+    - "<blue>Smelt into pure Frostite Crystals."
+  Item:
+    material: RAW_IRON
+  Pack:
+    parent_model: "item/generated"
+    texture: "nexo:item/minerals/raw_frostite"
+
+frostite_crystal:
+  itemname: "<gradient:#DFF6FF:#5EC4FF><bold>Frostite Crystal</bold></gradient>"
+  Lore:
+    - "<gray>A pristine shard of glacial ice that freezes the air around it."
+    - "<aqua>Used in cryogenic weaponry and freezing mechanics."
+  Item:
+    material: DIAMOND
+  Pack:
+    parent_model: "item/generated"
+    texture: "nexo:item/minerals/frostite_crystal"
+
+voidite_scrap:
+  itemname: "<gradient:#9D4EDD:#E0AAFF>Voidite Scrap</gradient>"
+  Lore:
+    - "<gray>A dark fragment pulsing with abyssal cosmic energy."
+    - "<purple>Smelt into pure Voidite Ingots."
+  Item:
+    material: NETHERITE_SCRAP
+  Pack:
+    parent_model: "item/generated"
+    texture: "nexo:item/minerals/voidite_scrap"
+
+voidite_ingot:
+  itemname: "<gradient:#7B2CBF:#E0AAFF><bold>Voidite Ingot</bold></gradient>"
+  Lore:
+    - "<gray>The ultimate metal alloy forged from void fragments."
+    - "<purple>Used in Tier 4 endgame reaper gear."
+  Item:
+    material: NETHERITE_INGOT
+  Pack:
+    parent_model: "item/generated"
+    texture: "nexo:item/minerals/voidite_ingot"

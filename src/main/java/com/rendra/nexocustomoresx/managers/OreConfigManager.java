@@ -36,39 +36,47 @@ public class OreConfigManager {
         oresConfig = YamlConfiguration.loadConfiguration(oresConfigFile);
         oreDefinitions.clear();
 
+        // Accept both the plugin's legacy {ores: ...} format and the Nexo item
+        // format shipped with this project, where item IDs are top-level keys.
         ConfigurationSection section = oresConfig.getConfigurationSection("ores");
+        if (section == null) section = oresConfig;
         if (section != null) {
             for (String key : section.getKeys(false)) {
                 ConfigurationSection oreSec = section.getConfigurationSection(key);
                 if (oreSec == null) continue;
 
+                boolean nexoFormat = oreSec.isConfigurationSection("Mechanics");
+                String worldgenPath = nexoFormat ? "Mechanics.worldgen" : "worldgen";
+                String miningPath = nexoFormat ? "Mechanics.custom_block" : "mining";
+
                 boolean enabled = oreSec.getBoolean("enabled", true);
-                String displayName = oreSec.getString("display_name", key);
-                String description = oreSec.getString("description", "");
+                String displayName = oreSec.getString("display_name", oreSec.getString("itemname", key));
+                displayName = displayName.replaceAll("<[^>]*>", "").replaceAll("&[0-9a-fk-or]", "");
+                String description = oreSec.getString("description", oreSec.getString("Lore.0", ""));
 
                 // Worldgen
-                int minY = oreSec.getInt("worldgen.min_y", -64);
-                int maxY = oreSec.getInt("worldgen.max_y", 64);
-                int veinSize = oreSec.getInt("worldgen.vein_size", 4);
-                int veinsPerChunk = oreSec.getInt("worldgen.veins_per_chunk", 4);
-                List<String> biomes = oreSec.getStringList("worldgen.biomes");
+                int minY = oreSec.getInt(worldgenPath + (nexoFormat ? ".min_height" : ".min_y"), -64);
+                int maxY = oreSec.getInt(worldgenPath + (nexoFormat ? ".max_height" : ".max_y"), 64);
+                int veinSize = oreSec.getInt(worldgenPath + ".vein_size", 4);
+                int veinsPerChunk = oreSec.getInt(worldgenPath + ".veins_per_chunk", 4);
+                List<String> biomes = oreSec.getStringList(worldgenPath + ".biomes");
 
                 // Mining
-                double hardness = oreSec.getDouble("mining.hardness", 3.0);
-                String requiredToolTier = oreSec.getString("mining.required_tool_tier", "IRON").toUpperCase(Locale.ROOT);
+                double hardness = oreSec.getDouble(miningPath + ".hardness", 3.0);
+                String requiredToolTier = oreSec.getString(nexoFormat ? miningPath + ".minimum_tool_tier" : miningPath + ".required_tool_tier", "IRON").toUpperCase(Locale.ROOT);
                 int xpMin = oreSec.getInt("mining.xp_min", 1);
                 int xpMax = oreSec.getInt("mining.xp_max", 3);
 
                 Sound soundEffect;
                 try {
-                    soundEffect = Sound.valueOf(oreSec.getString("mining.sound_effect", "ENTITY_EXPERIENCE_ORB_PICKUP"));
+                    soundEffect = Sound.valueOf(oreSec.getString("mining.sound_effect", "ENTITY_EXPERIENCE_ORB_PICKUP").toUpperCase(Locale.ROOT));
                 } catch (Exception e) {
                     soundEffect = Sound.ENTITY_EXPERIENCE_ORB_PICKUP;
                 }
 
                 Particle particleEffect;
                 try {
-                    particleEffect = Particle.valueOf(oreSec.getString("mining.particle_effect", "WAX_ON"));
+                    particleEffect = Particle.valueOf(oreSec.getString("mining.particle_effect", "WAX_ON").toUpperCase(Locale.ROOT));
                 } catch (Exception e) {
                     particleEffect = Particle.WAX_ON;
                 }
@@ -79,7 +87,7 @@ public class OreConfigManager {
                 String weaponTier = oreSec.getString("mmoitems.weapon_tier", "TIER_2");
                 String gemType = oreSec.getString("mmoitems.gem_type", "");
                 String gemCategory = oreSec.getString("mmoitems.gem_category", "ROUGH");
-                String materialDrop = oreSec.getString("mmoitems.material_drop", key + "_ingot");
+                String materialDrop = oreSec.getString("mmoitems.material_drop", key.replace("_ore", "_ingot").replace("_deepslate", ""));
 
                 OreDefinition def = new OreDefinition(key, enabled, displayName, description,
                         minY, maxY, veinSize, veinsPerChunk, biomes,
