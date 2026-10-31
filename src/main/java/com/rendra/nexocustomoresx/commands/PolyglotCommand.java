@@ -34,9 +34,9 @@ public class PolyglotCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        // If no argument, open the Web Portal at Page 5 (Polyglot Voice Hub)
+        // If no argument, open the Language Selector GUI
         if (args.length == 0) {
-            plugin.getWebPortalUIManager().openWebPortal(p, 5);
+            plugin.getCustomUIManager().openLanguageSelectorGUI(p);
             return true;
         }
 
@@ -53,7 +53,7 @@ public class PolyglotCommand implements CommandExecutor, TabCompleter {
         if (!valid) {
             p.sendMessage(Component.text("✘ Language code '" + targetCode + "' not recognized.", NamedTextColor.RED));
             p.sendMessage(Component.text("Opening Polyglot Voice Hub for one-click selection...", NamedTextColor.GRAY));
-            plugin.getWebPortalUIManager().openWebPortal(p, 5);
+            plugin.getCustomUIManager().openLanguageSelectorGUI(p);
             return true;
         }
 

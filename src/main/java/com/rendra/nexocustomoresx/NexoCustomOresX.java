@@ -8,12 +8,13 @@ import com.rendra.nexocustomoresx.hooks.GeyserHook;
 import com.rendra.nexocustomoresx.hooks.MMOItemsHook;
 import com.rendra.nexocustomoresx.hooks.NexoHook;
 import com.rendra.nexocustomoresx.hooks.WorldGuardHook;
+import com.rendra.nexocustomoresx.listeners.CustomGUIListener;
 import com.rendra.nexocustomoresx.listeners.OreMiningListener;
 import com.rendra.nexocustomoresx.listeners.PlayerSecurityListener;
 import com.rendra.nexocustomoresx.listeners.SecurityProtectionListener;
 import com.rendra.nexocustomoresx.managers.*;
 import com.rendra.nexocustomoresx.models.UserData;
-import com.rendra.nexocustomoresx.ui.WebPortalUIManager;
+import com.rendra.nexocustomoresx.ui.CustomUIManager;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -39,7 +40,7 @@ public class NexoCustomOresX extends JavaPlugin {
     private TranslationManager translationManager;
     private RollbackPreventionManager rollbackPreventionManager;
     private WorldRotationManager worldRotationManager;
-    private WebPortalUIManager webPortalUIManager;
+    private CustomUIManager customUIManager;
     private AntiDupeManager antiDupeManager;
     private SecurityScanner securityScanner;
     private OreConfigManager oreConfigManager;
@@ -89,7 +90,7 @@ public class NexoCustomOresX extends JavaPlugin {
         this.worldRotationManager = new WorldRotationManager(this);
         this.worldRotationManager.initialize();
 
-        this.webPortalUIManager = new WebPortalUIManager(this);
+        this.customUIManager = new CustomUIManager(this);
 
         // 3. Initialize Hooks
         NexoHook.initialize(getLogger());
@@ -100,6 +101,7 @@ public class NexoCustomOresX extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new OreMiningListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerSecurityListener(this), this);
         getServer().getPluginManager().registerEvents(new SecurityProtectionListener(this), this);
+        getServer().getPluginManager().registerEvents(new CustomGUIListener(this), this);
 
         // 5. Register Commands
         PluginCommand opCmd = getCommand("nexocustom");
@@ -133,15 +135,18 @@ public class NexoCustomOresX extends JavaPlugin {
             }
         }, 600L, 600L);
 
-        getLogger().info("✔ NexoCustomOresX v1.2.0 initialized successfully. In-Game Design System & Security Engine Active.");
+        getLogger().info("✔ NexoCustomOresX v1.3.0 initialized successfully. In-Game Custom GUI & Security Engine Active.");
     }
 
     @Override
     public void onDisable() {
-        getLogger().info("Shutting down NexoCustomOresX v1.2.0. Persisting all online player snapshots...");
+        getLogger().info("Shutting down NexoCustomOresX v1.3.0. Persisting all online player snapshots synchronously...");
 
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            rollbackPreventionManager.saveSnapshotAsync(player, "SERVER_SHUTDOWN");
+        // Synchronously save player snapshots on disable (Prevents IllegalPluginAccessException)
+        if (rollbackPreventionManager != null) {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                rollbackPreventionManager.saveSnapshotSync(player, "SERVER_SHUTDOWN");
+            }
         }
 
         if (databaseManager != null) {
@@ -158,11 +163,11 @@ public class NexoCustomOresX extends JavaPlugin {
                 | |\\  |  __/>  <| |_| | |__| |_| \\__ \\ || (_) | | | | | | | |_| | | |  __/\\__ \\ /  \\\s
                 |_| \\_|\\___/_/\\_\\\\__,_|\\____\\__,_|___/\\__\\___/|_| |_| |_|  \\___/|_|  \\___||___//_/\\_\\
                 =====================================================================================
-                  NexoCustomOresX  v1.2.0
+                  NexoCustomOresX  v1.3.0
                   Author: By Rendra
                   High-Performance Nexo, MMOItems & WorldGuard Engine
                   Bedrock Geyser & Multi-Version (Java 25/26) Support
-                  Status: In-Game Design System & Security Shield ACTIVE
+                  Status: In-Game Custom GUI & Cyber Security Shield ACTIVE
                 =====================================================================================
                 """;
         System.out.println(banner);
@@ -309,7 +314,7 @@ public class NexoCustomOresX extends JavaPlugin {
     public TranslationManager getTranslationManager() { return translationManager; }
     public RollbackPreventionManager getRollbackPreventionManager() { return rollbackPreventionManager; }
     public WorldRotationManager getWorldRotationManager() { return worldRotationManager; }
-    public WebPortalUIManager getWebPortalUIManager() { return webPortalUIManager; }
+    public CustomUIManager getCustomUIManager() { return customUIManager; }
     public AntiDupeManager getAntiDupeManager() { return antiDupeManager; }
     public SecurityScanner getSecurityScanner() { return securityScanner; }
     public OreConfigManager getOreConfigManager() { return oreConfigManager; }

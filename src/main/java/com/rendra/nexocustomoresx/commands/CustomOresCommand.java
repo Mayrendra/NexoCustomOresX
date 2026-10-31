@@ -1,7 +1,6 @@
 package com.rendra.nexocustomoresx.commands;
 
 import com.rendra.nexocustomoresx.NexoCustomOresX;
-import com.rendra.nexocustomoresx.managers.DesignSystemManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -19,9 +18,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dedicated Player Command Interface for NexoCustomOresX v1.2 (/customores, /oremenu, /oreportal).
- * Provides interactive web portal navigation, ore encyclopedia, 24-hour rotating world access,
- * personal mining analytics, and the in-game Design System Builder.
+ * Dedicated Player Command Interface for NexoCustomOresX v1.3 (/customores, /oremenu, /oreportal, /ores).
+ * Opens In-Game RPG Profile & Custom GUI Dashboard (No Book UI).
  */
 public class CustomOresCommand implements CommandExecutor, TabCompleter {
 
@@ -39,58 +37,72 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!player.hasPermission("nexocustomores.player.use")) {
-            player.sendMessage(Component.text("✘ You do not have permission to use /customores.", NamedTextColor.RED));
+            player.sendMessage(Component.text("✘ Anda tidak memiliki izin untuk menggunakan /customores.", NamedTextColor.RED));
             return true;
         }
 
         if (args.length == 0) {
-            plugin.getWebPortalUIManager().openWebPortal(player, 1);
+            plugin.getCustomUIManager().openPlayerDashboard(player);
             return true;
         }
 
         String sub = args[0].toLowerCase(Locale.ROOT);
 
         switch (sub) {
-            case "portal", "menu", "gui" -> {
+            case "portal", "menu", "gui", "dashboard" -> {
                 if (!player.hasPermission("nexocustomores.player.menu")) {
-                    player.sendMessage(Component.text("✘ Permission required: nexocustomores.player.menu", NamedTextColor.RED));
+                    player.sendMessage(Component.text("✘ Izin diperlukan: nexocustomores.player.menu", NamedTextColor.RED));
                     return true;
                 }
-                plugin.getWebPortalUIManager().openWebPortal(player, 1);
+                plugin.getCustomUIManager().openPlayerDashboard(player);
                 return true;
             }
 
             case "wiki", "ores", "encyclopedia" -> {
-                plugin.getWebPortalUIManager().openWebPortal(player, 2);
+                plugin.getCustomUIManager().openOresEncyclopediaGUI(player);
                 return true;
             }
 
             case "worlds", "rotation" -> {
-                plugin.getWebPortalUIManager().openWebPortal(player, 3);
+                plugin.getCustomUIManager().openWorldsGatewayGUI(player);
                 return true;
             }
 
-            case "stats", "analytics" -> {
+            case "stats", "analytics", "records" -> {
                 if (!player.hasPermission("nexocustomores.player.stats")) {
-                    player.sendMessage(Component.text("✘ Permission required: nexocustomores.player.stats", NamedTextColor.RED));
+                    player.sendMessage(Component.text("✘ Izin diperlukan: nexocustomores.player.stats", NamedTextColor.RED));
                     return true;
                 }
-                plugin.getWebPortalUIManager().openWebPortal(player, 4);
+                plugin.getCustomUIManager().openPlayerDashboard(player);
+                return true;
+            }
+
+            case "theme", "design", "builder" -> {
+                if (!player.hasPermission("nexocustomores.player.theme")) {
+                    player.sendMessage(Component.text("✘ Izin diperlukan: nexocustomores.player.theme", NamedTextColor.RED));
+                    return true;
+                }
+                if (args.length >= 2) {
+                    String themeKey = args[1].toUpperCase(Locale.ROOT);
+                    plugin.getDesignSystemManager().setPlayerTheme(player, themeKey);
+                } else {
+                    plugin.getCustomUIManager().openThemeSelectorGUI(player);
+                }
                 return true;
             }
 
             case "tp", "travel", "warp" -> {
                 if (!player.hasPermission("nexocustomores.player.teleport")) {
-                    player.sendMessage(Component.text("✘ Permission required: nexocustomores.player.teleport", NamedTextColor.RED));
+                    player.sendMessage(Component.text("✘ Izin diperlukan: nexocustomores.player.teleport", NamedTextColor.RED));
                     return true;
                 }
                 if (args.length < 2) {
-                    player.sendMessage(Component.text("Usage: /customores tp <world_name>", NamedTextColor.RED));
+                    player.sendMessage(Component.text("Penggunaan: /customores tp <nama_world>", NamedTextColor.RED));
                     return true;
                 }
                 String targetWorld = args[1];
                 if (!plugin.getWorldRotationManager().isWorldActive(targetWorld)) {
-                    player.sendMessage(Component.text("✘ World '" + targetWorld + "' is currently closed in the 24h rotation cycle!", NamedTextColor.RED));
+                    player.sendMessage(Component.text("✘ Dunia '" + targetWorld + "' sedang terkunci dalam rotasi 24 jam!", NamedTextColor.RED));
                     return true;
                 }
                 World w = Bukkit.getWorld(targetWorld);
@@ -99,21 +111,7 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
                 }
                 if (w != null) {
                     player.teleport(w.getSpawnLocation());
-                    player.sendMessage(Component.text("✔ Connected to custom world: " + targetWorld + " (World border active: 5000x5000)", NamedTextColor.GREEN));
-                }
-                return true;
-            }
-
-            case "theme", "design", "builder" -> {
-                if (!player.hasPermission("nexocustomores.player.theme")) {
-                    player.sendMessage(Component.text("✘ Permission required: nexocustomores.player.theme", NamedTextColor.RED));
-                    return true;
-                }
-                if (args.length >= 2) {
-                    String themeKey = args[1].toUpperCase(Locale.ROOT);
-                    plugin.getDesignSystemManager().setPlayerTheme(player, themeKey);
-                } else {
-                    plugin.getDesignSystemManager().openInGameThemeChooser(player);
+                    player.sendMessage(Component.text("✔ Terhubung ke custom world: " + targetWorld + " (World border 5000x5000 aktif)", NamedTextColor.GREEN));
                 }
                 return true;
             }
@@ -124,7 +122,7 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
             }
 
             default -> {
-                plugin.getWebPortalUIManager().openWebPortal(player, 1);
+                plugin.getCustomUIManager().openPlayerDashboard(player);
                 return true;
             }
         }
@@ -132,19 +130,19 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
 
     private void sendPlayerHelp(Player p) {
         p.sendMessage(Component.text("━━━━━━━━━━━━ [ CUSTOM ORES PLAYER GUIDE ] ━━━━━━━━━━━━", NamedTextColor.GOLD, TextDecoration.BOLD));
-        p.sendMessage(Component.text("/customores - Open the Unified Web Portal", NamedTextColor.YELLOW));
-        p.sendMessage(Component.text("/customores wiki - View Custom Ores Encyclopedia & Y-Levels", NamedTextColor.YELLOW));
-        p.sendMessage(Component.text("/customores worlds - Check 24-Hour Active Mining Worlds", NamedTextColor.YELLOW));
-        p.sendMessage(Component.text("/customores tp <world> - Teleport to an active mining world", NamedTextColor.YELLOW));
-        p.sendMessage(Component.text("/customores stats - View personal mining statistics & vault status", NamedTextColor.YELLOW));
-        p.sendMessage(Component.text("/customores theme - Open the In-Game Design System Studio", NamedTextColor.AQUA));
-        p.sendMessage(Component.text("/polyglot [code] - Switch dialogue language (e.g. en_us, id_id, ja_jp)", NamedTextColor.AQUA));
+        p.sendMessage(Component.text("/customores - Buka Custom Profile & GUI Dashboard", NamedTextColor.YELLOW));
+        p.sendMessage(Component.text("/customores wiki - Lihat Ensiklopedia Custom Ores & Ketinggian Y", NamedTextColor.YELLOW));
+        p.sendMessage(Component.text("/customores worlds - Buka GUI Rotasi 3 Dunia Custom 24 Jam", NamedTextColor.YELLOW));
+        p.sendMessage(Component.text("/customores tp <world> - Teleportasi ke dunia penambangan aktif", NamedTextColor.YELLOW));
+        p.sendMessage(Component.text("/customores stats - Buka rekaman penambangan & status vault", NamedTextColor.YELLOW));
+        p.sendMessage(Component.text("/customores theme - Buka In-Game Design System Studio", NamedTextColor.AQUA));
+        p.sendMessage(Component.text("/polyglot [code] - Ganti bahasa (e.g. en_us, id_id, ja_jp)", NamedTextColor.AQUA));
         p.sendMessage(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", NamedTextColor.DARK_GRAY));
     }
 
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
-        if (!(sender instanceof Player player)) return List.of();
+        if (!(sender instanceof Player)) return List.of();
 
         if (args.length == 1) {
             return filterPrefix(List.of("portal", "wiki", "worlds", "tp", "stats", "theme", "help"), args[0]);
@@ -156,7 +154,7 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
                 return filterPrefix(plugin.getWorldRotationManager().getActiveWorldNames(), args[1]);
             }
             if (sub.equals("theme") || sub.equals("design")) {
-                return filterPrefix(plugin.getDesignSystemManager().getAllThemes().stream().map(DesignSystemManager.ThemeToken::id).toList(), args[1]);
+                return filterPrefix(plugin.getDesignSystemManager().getAllThemes().stream().map(com.rendra.nexocustomoresx.managers.DesignSystemManager.ThemeToken::id).toList(), args[1]);
             }
         }
 
