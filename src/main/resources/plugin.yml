@@ -1,9 +1,9 @@
 name: NexoCustomOresX
-version: '1.7.0'
+version: '1.8.0'
 main: com.rendra.nexocustomoresx.NexoCustomOresX
 api-version: '1.21'
 author: Rendra
-description: NexoCustomOresX v1.7 - Configurable RPG menus, custom UI items, Geyser support, and ore/world tools.
+description: NexoCustomOresX v1.8 - Five themed 5000x5000 ore islands, 24-hour rotation/reset, GUI, and paced Paper pre-generation.
 softdepend:
   - WorldGuard
   - WorldEdit
@@ -14,8 +14,7 @@ softdepend:
 
 commands:
   nexocustom:
-    description: Operator command suite with cyber security, vault rollback, 24h rotation, and ore management
-    permission: nexocustomores.admin
+    description: Operator command suite with security, vault, five-world reset/rotation, pre-generation, and ore management
     aliases: [nc, nexoc, nexoadmin, nexuscustom]
   customores:
     description: Interactive player web portal, ore encyclopedia, 24h custom worlds, stats, and in-game theme builder

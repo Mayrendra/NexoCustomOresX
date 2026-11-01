@@ -1,5 +1,5 @@
 # ==============================================================
-# NEXO CUSTOM MINERALS & INGREDIENTS (v1.7 - Nexo 1.29.1 compatible)
+# NEXO CUSTOM MINERALS & INGREDIENTS (v1.8 - Nexo 1.29.1 compatible)
 # ==============================================================
 
 raw_aurium:
@@ -11,7 +11,7 @@ raw_aurium:
     material: RAW_GOLD
   Pack:
     parent_model: "item/generated"
-    texture: "nexocustomorex:item/minerals/raw_aurium"
+    texture: "nexocustomoresx:item/minerals/raw_aurium"
 
 aurium_ingot:
   itemname: "<gradient:#FFF380:#FFE040><bold>Aurium Ingot</bold></gradient>"
@@ -22,7 +22,7 @@ aurium_ingot:
     material: GOLD_INGOT
   Pack:
     parent_model: "item/generated"
-    texture: "nexocustomorex:item/minerals/aurium_ingot"
+    texture: "nexocustomoresx:item/minerals/aurium_ingot"
 
 sunstone_gem:
   itemname: "<gradient:#FF5500:#FFDD66><bold>Sunstone Gem</bold></gradient>"
@@ -33,7 +33,7 @@ sunstone_gem:
     material: EMERALD
   Pack:
     parent_model: "item/generated"
-    texture: "nexocustomorex:item/minerals/sunstone_gem"
+    texture: "nexocustomoresx:item/minerals/sunstone_gem"
 
 moonstone_shard:
   itemname: "<gradient:#A0F0FF:#FFFFFF><bold>Moonstone Shard</bold></gradient>"
@@ -44,7 +44,7 @@ moonstone_shard:
     material: AMETHYST_SHARD
   Pack:
     parent_model: "item/generated"
-    texture: "nexocustomorex:item/minerals/moonstone_shard"
+    texture: "nexocustomoresx:item/minerals/moonstone_shard"
 
 raw_frostite:
   itemname: "<gradient:#DFF6FF:#5EC4FF>Raw Frostite</gradient>"
@@ -55,7 +55,7 @@ raw_frostite:
     material: RAW_IRON
   Pack:
     parent_model: "item/generated"
-    texture: "nexocustomorex:item/minerals/raw_frostite"
+    texture: "nexocustomoresx:item/minerals/raw_frostite"
 
 frostite_crystal:
   itemname: "<gradient:#DFF6FF:#5EC4FF><bold>Frostite Crystal</bold></gradient>"
@@ -66,7 +66,7 @@ frostite_crystal:
     material: DIAMOND
   Pack:
     parent_model: "item/generated"
-    texture: "nexocustomorex:item/minerals/frostite_crystal"
+    texture: "nexocustomoresx:item/minerals/frostite_crystal"
 
 voidite_scrap:
   itemname: "<gradient:#9D4EDD:#E0AAFF>Voidite Scrap</gradient>"
@@ -77,7 +77,7 @@ voidite_scrap:
     material: NETHERITE_SCRAP
   Pack:
     parent_model: "item/generated"
-    texture: "nexocustomorex:item/minerals/voidite_scrap"
+    texture: "nexocustomoresx:item/minerals/voidite_scrap"
 
 voidite_ingot:
   itemname: "<gradient:#7B2CBF:#E0AAFF><bold>Voidite Ingot</bold></gradient>"
@@ -88,4 +88,4 @@ voidite_ingot:
     material: NETHERITE_INGOT
   Pack:
     parent_model: "item/generated"
-    texture: "nexocustomorex:item/minerals/voidite_ingot"
+    texture: "nexocustomoresx:item/minerals/voidite_ingot"

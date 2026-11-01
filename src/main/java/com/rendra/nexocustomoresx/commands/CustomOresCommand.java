@@ -1,6 +1,7 @@
 package com.rendra.nexocustomoresx.commands;
 
 import com.rendra.nexocustomoresx.NexoCustomOresX;
+import com.rendra.nexocustomoresx.managers.WorldRotationManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dedicated player command interface for NexoCustomOresX v1.7.
+ * Dedicated player command interface for NexoCustomOresX v1.8.
  * Opens In-Game RPG Profile & Custom GUI Dashboard (No Book UI).
  */
 public class CustomOresCommand implements CommandExecutor, TabCompleter {
@@ -100,7 +101,13 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
                     player.sendMessage(Component.text("Penggunaan: /customores tp <nama_world>", NamedTextColor.RED));
                     return true;
                 }
-                String targetWorld = args[1];
+                WorldRotationManager.CustomWorldInfo knownWorld =
+                        plugin.getWorldRotationManager().getWorldInfo(args[1]);
+                if (knownWorld == null) {
+                    player.sendMessage(Component.text("World tidak dikenal. Pilih salah satu dari lima dunia ore resmi.", NamedTextColor.RED));
+                    return true;
+                }
+                String targetWorld = knownWorld.name();
                 if (!plugin.getWorldRotationManager().isWorldActive(targetWorld)) {
                     player.sendMessage(Component.text("✘ Dunia '" + targetWorld + "' sedang terkunci dalam rotasi 24 jam!", NamedTextColor.RED));
                     return true;
@@ -110,10 +117,8 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
                     player.sendMessage(Component.text("Dunia sedang disiapkan. Coba lagi sebentar lagi agar teleport tidak memicu world load berat.", NamedTextColor.YELLOW));
                     return true;
                 }
-                if (w != null) {
-                    player.teleport(w.getSpawnLocation());
-                    player.sendMessage(Component.text("✔ Terhubung ke custom world: " + targetWorld + " (World border 5000x5000 aktif)", NamedTextColor.GREEN));
-                }
+                player.teleport(w.getSpawnLocation());
+                player.sendMessage(Component.text("✔ Terhubung ke custom world: " + targetWorld + " (World border 5000x5000 aktif)", NamedTextColor.GREEN));
                 return true;
             }
 

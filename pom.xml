@@ -5,11 +5,11 @@
 
     <groupId>com.rendra</groupId>
     <artifactId>NexoCustomOresX</artifactId>
-    <version>1.7.0</version>
+    <version>1.8.0</version>
     <packaging>jar</packaging>
 
     <name>NexoCustomOresX</name>
-    <description>NexoCustomOresX v1.7: Configurable player and operator menus, Nexo UI assets, Geyser mappings, and security fixes</description>
+    <description>NexoCustomOresX v1.8: Themed 5000x5000 ore islands, deterministic 24-hour rotation, safe resets, and paced pre-generation</description>
 
     <properties>
         <java.version>21</java.version>
@@ -52,7 +52,7 @@
     </dependencies>
 
     <build>
-        <finalName>NexoCustomOresX-1.7</finalName>
+        <finalName>NexoCustomOresX-1.8</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

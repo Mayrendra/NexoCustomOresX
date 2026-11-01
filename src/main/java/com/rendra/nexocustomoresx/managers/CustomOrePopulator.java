@@ -39,12 +39,21 @@ public class CustomOrePopulator extends BlockPopulator {
         };
         if (oreId == null) return;
 
-        OreConfigManager.OreDefinition ore = plugin.getOreConfigManager().getOreDefinition(oreId);
-        if (ore == null || !ore.enabled()) {
-            plugin.getLogger().warning("No enabled world generation settings found for " + oreId + " (world " + worldName + ").");
-            return;
-        }
+        OreConfigManager.OreDefinition surfaceOre = plugin.getOreConfigManager().getOreDefinition(oreId);
+        if (surfaceOre == null || !surfaceOre.enabled()) return;
+        placeOre(random, chunkX, chunkZ, limitedRegion, worldInfo, surfaceOre);
 
+        // Generate the matching deep variant too; the old implementation only placed
+        // the surface item and silently skipped every *_deepslate_ore definition.
+        String deepId = oreId.replace("_ore", "_deepslate_ore");
+        if (!deepId.equals(oreId)) {
+            OreConfigManager.OreDefinition deepOre = plugin.getOreConfigManager().getOreDefinition(deepId);
+            if (deepOre != null && deepOre.enabled()) placeOre(random, chunkX, chunkZ, limitedRegion, worldInfo, deepOre);
+        }
+    }
+
+    private void placeOre(Random random, int chunkX, int chunkZ, LimitedRegion region,
+                          WorldInfo worldInfo, OreConfigManager.OreDefinition ore) {
         int minY = Math.max(worldInfo.getMinHeight(), ore.minY());
         int maxY = Math.min(worldInfo.getMaxHeight() - 1, ore.maxY());
         if (maxY < minY) return;
@@ -53,7 +62,7 @@ public class CustomOrePopulator extends BlockPopulator {
         Set<String> allowedBiomes = ore.biomes().stream()
                 .map(value -> value.toLowerCase(Locale.ROOT))
                 .collect(Collectors.toSet());
-        generateVeins(random, chunkX, chunkZ, limitedRegion, minY, maxY,
+        generateVeins(random, chunkX, chunkZ, region, minY, maxY,
                 ore.veinSize(), ore.veinsPerChunk(), oreBlockData, allowedBiomes);
     }
 
@@ -90,6 +99,10 @@ public class CustomOrePopulator extends BlockPopulator {
     private boolean isReplaceable(Material mat) {
         return mat == Material.STONE || mat == Material.DEEPSLATE || mat == Material.TUFF
                 || mat == Material.ANDESITE || mat == Material.DIORITE || mat == Material.GRANITE
-                || mat == Material.SANDSTONE || mat == Material.NETHERRACK || mat == Material.END_STONE;
+                || mat == Material.SANDSTONE || mat == Material.TERRACOTTA
+                || mat == Material.RED_TERRACOTTA || mat == Material.ORANGE_TERRACOTTA
+                || mat == Material.YELLOW_TERRACOTTA || mat == Material.BROWN_TERRACOTTA
+                || mat == Material.WHITE_TERRACOTTA || mat == Material.LIGHT_GRAY_TERRACOTTA
+                || mat == Material.NETHERRACK || mat == Material.END_STONE;
     }
 }

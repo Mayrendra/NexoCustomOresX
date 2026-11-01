@@ -1,5 +1,5 @@
 # ==============================================================
-# NEXO CUSTOM ORES CONFIGURATION (v1.7 - Nexo 1.29.1 compatible)
+# NEXO CUSTOM ORES CONFIGURATION (v1.8 - Nexo 1.29.1 compatible)
 # 5 Custom Ores with Stone & Deepslate Variants + Worldgen
 # ==============================================================
 
@@ -13,7 +13,7 @@ aurium_ore:
     material: PAPER
   Pack:
     parent_model: "block/cube_all"
-    texture: "nexocustomorex:block/ores/aurium_ore"
+    texture: "nexocustomoresx:block/ores/aurium_ore"
   Mechanics:
     custom_block:
       type: NOTEBLOCK
@@ -31,7 +31,7 @@ aurium_ore:
     worldgen:
       vein_size: 6
       veins_per_chunk: 8
-      min_height: -16
+      min_height: 0
       max_height: 48
       biomes: []
       replace:
@@ -49,7 +49,7 @@ aurium_deepslate_ore:
     material: PAPER
   Pack:
     parent_model: "block/cube_all"
-    texture: "nexocustomorex:block/ores/aurium_deepslate_ore"
+    texture: "nexocustomoresx:block/ores/aurium_deepslate_ore"
   Mechanics:
     custom_block:
       type: NOTEBLOCK
@@ -68,7 +68,7 @@ aurium_deepslate_ore:
       vein_size: 6
       veins_per_chunk: 6
       min_height: -64
-      max_height: 0
+      max_height: -1
       biomes: []
       replace:
         - "minecraft:deepslate"
@@ -84,7 +84,7 @@ sunstone_ore:
     material: PAPER
   Pack:
     parent_model: "block/cube_all"
-    texture: "nexocustomorex:block/ores/sunstone_ore"
+    texture: "nexocustomoresx:block/ores/sunstone_ore"
   Mechanics:
     custom_block:
       type: NOTEBLOCK
@@ -109,7 +109,6 @@ sunstone_ore:
         - "minecraft:badlands"
         - "minecraft:eroded_badlands"
         - "minecraft:wooded_badlands"
-        - "minecraft:nether_wastes"
       replace:
         - "minecraft:stone"
         - "minecraft:terracotta"
@@ -124,7 +123,7 @@ sunstone_deepslate_ore:
     material: PAPER
   Pack:
     parent_model: "block/cube_all"
-    texture: "nexocustomorex:block/ores/sunstone_deepslate_ore"
+    texture: "nexocustomoresx:block/ores/sunstone_deepslate_ore"
   Mechanics:
     custom_block:
       type: NOTEBLOCK
@@ -143,12 +142,15 @@ sunstone_deepslate_ore:
       vein_size: 4
       veins_per_chunk: 4
       min_height: -64
-      max_height: 0
+      max_height: -1
       biomes:
         - "minecraft:desert"
         - "minecraft:badlands"
       replace:
         - "minecraft:deepslate"
+        - "minecraft:terracotta"
+        - "minecraft:red_terracotta"
+        - "minecraft:orange_terracotta"
 
 # ----------------- MOONSTONE ORE -----------------
 moonstone_ore:
@@ -160,7 +162,7 @@ moonstone_ore:
     material: PAPER
   Pack:
     parent_model: "block/cube_all"
-    texture: "nexocustomorex:block/ores/moonstone_ore"
+    texture: "nexocustomoresx:block/ores/moonstone_ore"
   Mechanics:
     custom_block:
       type: NOTEBLOCK
@@ -178,13 +180,10 @@ moonstone_ore:
     worldgen:
       vein_size: 4
       veins_per_chunk: 4
-      min_height: 90
-      max_height: 256
+      min_height: 0
+      max_height: 80
       biomes:
-        - "minecraft:jagged_peaks"
-        - "minecraft:frozen_peaks"
-        - "minecraft:stony_peaks"
-        - "minecraft:meadow"
+        - "minecraft:dripstone_caves"
       replace:
         - "minecraft:stone"
 
@@ -197,7 +196,7 @@ moonstone_deepslate_ore:
     material: PAPER
   Pack:
     parent_model: "block/cube_all"
-    texture: "nexocustomorex:block/ores/moonstone_deepslate_ore"
+    texture: "nexocustomoresx:block/ores/moonstone_deepslate_ore"
   Mechanics:
     custom_block:
       type: NOTEBLOCK
@@ -216,7 +215,7 @@ moonstone_deepslate_ore:
       vein_size: 3
       veins_per_chunk: 3
       min_height: -64
-      max_height: 0
+      max_height: -1
       biomes: []
       replace:
         - "minecraft:deepslate"
@@ -231,7 +230,7 @@ frostite_ore:
     material: PAPER
   Pack:
     parent_model: "block/cube_all"
-    texture: "nexocustomorex:block/ores/frostite_ore"
+    texture: "nexocustomoresx:block/ores/frostite_ore"
   Mechanics:
     custom_block:
       type: NOTEBLOCK
@@ -269,7 +268,7 @@ frostite_deepslate_ore:
     material: PAPER
   Pack:
     parent_model: "block/cube_all"
-    texture: "nexocustomorex:block/ores/frostite_deepslate_ore"
+    texture: "nexocustomoresx:block/ores/frostite_deepslate_ore"
   Mechanics:
     custom_block:
       type: NOTEBLOCK
@@ -288,7 +287,7 @@ frostite_deepslate_ore:
       vein_size: 4
       veins_per_chunk: 4
       min_height: -64
-      max_height: 0
+      max_height: -1
       biomes:
         - "minecraft:snowy_plains"
         - "minecraft:snowy_slopes"
@@ -306,7 +305,7 @@ voidite_ore:
     material: PAPER
   Pack:
     parent_model: "block/cube_all"
-    texture: "nexocustomorex:block/ores/voidite_ore"
+    texture: "nexocustomoresx:block/ores/voidite_ore"
   Mechanics:
     custom_block:
       type: NOTEBLOCK
@@ -324,8 +323,8 @@ voidite_ore:
     worldgen:
       vein_size: 3
       veins_per_chunk: 2
-      min_height: -64
-      max_height: -40
+      min_height: -40
+      max_height: -1
       biomes: []
       replace:
         - "minecraft:deepslate"
@@ -340,7 +339,7 @@ voidite_deepslate_ore:
     material: PAPER
   Pack:
     parent_model: "block/cube_all"
-    texture: "nexocustomorex:block/ores/voidite_deepslate_ore"
+    texture: "nexocustomoresx:block/ores/voidite_deepslate_ore"
   Mechanics:
     custom_block:
       type: NOTEBLOCK
@@ -359,7 +358,7 @@ voidite_deepslate_ore:
       vein_size: 3
       veins_per_chunk: 2
       min_height: -64
-      max_height: -40
+      max_height: -41
       biomes: []
       replace:
         - "minecraft:deepslate"

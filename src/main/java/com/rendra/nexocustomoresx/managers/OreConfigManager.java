@@ -71,11 +71,8 @@ public class OreConfigManager {
                 int xpMax = oreSec.getInt("mining.xp_max", 3);
 
                 Sound soundEffect;
-                try {
-                    soundEffect = Sound.valueOf(oreSec.getString("mining.sound_effect", "ENTITY_EXPERIENCE_ORB_PICKUP").toUpperCase(Locale.ROOT));
-                } catch (Exception e) {
-                    soundEffect = Sound.ENTITY_EXPERIENCE_ORB_PICKUP;
-                }
+                soundEffect = SoundResolver.resolve(oreSec.getString("mining.sound_effect", "ENTITY_EXPERIENCE_ORB_PICKUP"),
+                        Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
 
                 Particle particleEffect;
                 try {
