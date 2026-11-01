@@ -55,6 +55,9 @@ public class NexoCustomOresX extends JavaPlugin {
     private FileConfiguration securityConfig;
     private FileConfiguration worldgenConfig;
     private FileConfiguration resetConfig;
+    private FileConfiguration messagesConfig;
+    private FileConfiguration commandsConfig;
+    private final Map<UUID, String> pendingLanguages = new ConcurrentHashMap<>();
     private final Map<UUID, UserData> userDataCache = new ConcurrentHashMap<>();
 
     @Override
@@ -69,6 +72,7 @@ public class NexoCustomOresX extends JavaPlugin {
         printStartupBanner();
 
         // 1. Save and load configuration files
+        migrateLegacyWorldgenDefaults();
         updateBundledYaml("config.yml");
         updateBundledYaml("mysql.yml");
         updateBundledYaml("worlds.yml");
@@ -79,6 +83,11 @@ public class NexoCustomOresX extends JavaPlugin {
         updateBundledYaml("design_tokens.yml");
         updateBundledYaml("guis.yml");
         updateBundledYaml("menus.yml");
+        updateBundledYaml("messages.yml");
+        updateBundledYaml("commands.yml");
+        updateBundledYaml("player-themes.yml");
+        messagesConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "messages.yml"));
+        commandsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "commands.yml"));
         reloadConfig();
         loadCustomConfigs();
 
@@ -156,7 +165,7 @@ public class NexoCustomOresX extends JavaPlugin {
             }
         }.runTaskTimer(this, 600L, 600L);
 
-        getLogger().info("✔ NexoCustomOresX v1.9.0 initialized. World startup is deferred while Nexo registers custom items.");
+        getLogger().info("NexoCustomOresX v2.0.0 initialized. World startup is deferred until Nexo registers custom items.");
     }
 
     private void initializeWorldsWhenNexoIsReady() {
@@ -202,7 +211,7 @@ public class NexoCustomOresX extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        getLogger().info("Shutting down NexoCustomOresX v1.9.0. Persisting online player snapshots...");
+        getLogger().info("Shutting down NexoCustomOresX v2.0.0. Persisting online player snapshots...");
 
         // Synchronously save player snapshots on disable (Prevents IllegalPluginAccessException)
         if (rollbackPreventionManager != null) {
@@ -223,9 +232,26 @@ public class NexoCustomOresX extends JavaPlugin {
     private void printStartupBanner() {
         var console = getServer().getConsoleSender();
         MiniMessage mm = MiniMessage.miniMessage();
-        console.sendMessage(mm.deserialize("<gradient:#46D8C9:#E3AA5B><bold>✦ NexoCustomOresX v1.9.0 ✦</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<gradient:#46D8C9:#E3AA5B><bold>✦ NexoCustomOresX v2.0.0 ✦</bold></gradient>"));
         console.sendMessage(mm.deserialize("<aqua>Author: <gold>By Rendra</gold> <dark_gray>|</dark_gray> Custom Ores • Worlds • GUI</aqua>"));
         console.sendMessage(mm.deserialize("<dark_aqua>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</dark_aqua>"));
+    }
+
+    /** Move the v1.9 shipped full-border auto-generation default to opt-in once. */
+    private void migrateLegacyWorldgenDefaults() {
+        File file = new File(getDataFolder(), "worldgen.yml");
+        if (!file.isFile()) return;
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+        if (config.getInt("settings_version", 0) >= 2) return;
+        config.set("pregen.auto_start", false);
+        config.set("pregen.interval_ticks", Math.max(20, config.getLong("pregen.interval_ticks", 20L)));
+        config.set("settings_version", 2);
+        try {
+            config.save(file);
+            getLogger().info("Migrated worldgen.yml to opt-in, throttled pre-generation to avoid a large startup workload.");
+        } catch (java.io.IOException e) {
+            getLogger().warning("Could not migrate worldgen.yml; review pregen.auto_start manually: " + e.getMessage());
+        }
     }
 
     public void updateBundledYaml(String resourcePath) {
@@ -260,9 +286,17 @@ public class NexoCustomOresX extends JavaPlugin {
                 "titles.language", "<gradient:#48CFC6:#A5E0D6><bold>Language Selector</bold></gradient>",
                 "titles.operator", "<gradient:#4DCFC7:#D9A05D><bold>Ore Operator Center</bold></gradient>");
         legacy.forEach((path, oldTitle) -> {
-            if (oldTitle.equals(existing.getString(path))) {
-                existing.set(path, defaults.getString(path));
-            }
+            if (oldTitle.equals(existing.getString(path))) existing.set(path, defaults.getString(path));
+        });
+        Map<String, String> v19Titles = Map.of(
+                "titles.dashboard", "<gradient:#50E6D2:#93F4D0><bold>Ore Profile</bold></gradient>",
+                "titles.encyclopedia", "<gradient:#42D9CB:#E2C078><bold>Ore Field Guide</bold></gradient>",
+                "titles.worlds", "<gradient:#33D9D1:#6DB8E5><bold>World Gateway</bold></gradient>",
+                "titles.themes", "<gradient:#57D8C9:#D9B46A><bold>Palette Studio</bold></gradient>",
+                "titles.language", "<gradient:#48CFC6:#A5E0D6><bold>Languages</bold></gradient>",
+                "titles.operator", "<gradient:#4DCFC7:#D9A05D><bold>Operator Center</bold></gradient>");
+        v19Titles.forEach((path, shippedTitle) -> {
+            if (shippedTitle.equals(existing.getString(path))) existing.set(path, defaults.getString(path));
         });
     }
 
@@ -295,11 +329,13 @@ public class NexoCustomOresX extends JavaPlugin {
 
     public void reloadAllConfigurations() {
         for (String path : new String[]{"config.yml", "mysql.yml", "worlds.yml", "worldgen.yml", "reset.yml", "security.yml", "ores.yml",
-                "design_tokens.yml", "guis.yml", "menus.yml"}) {
+                "design_tokens.yml", "guis.yml", "menus.yml", "messages.yml", "commands.yml", "player-themes.yml"}) {
             updateBundledYaml(path);
         }
         reloadConfig();
         loadCustomConfigs();
+        messagesConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "messages.yml"));
+        commandsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "commands.yml"));
         if (worldRotationManager != null) worldRotationManager.reloadConfiguration();
         if (oreConfigManager != null) {
             oreConfigManager.loadOres();
@@ -346,8 +382,13 @@ public class NexoCustomOresX extends JavaPlugin {
                             data = new UserData(uuid, username, now, now, "en_us", 0, 0, false);
                             insertNewUserData(data);
                         }
-                        userDataCache.put(uuid, data);
-                        getServer().getScheduler().runTask(this, () -> callback.accept(data));
+                        getServer().getScheduler().runTask(this, () -> {
+                            String pendingLanguage = pendingLanguages.remove(uuid);
+                            if (pendingLanguage != null) data.setLanguage(pendingLanguage);
+                            userDataCache.put(uuid, data);
+                            if (pendingLanguage != null) saveUserDataAsync(data);
+                            callback.accept(data);
+                        });
                     }
                 }
             } catch (Exception e) {
@@ -410,15 +451,33 @@ public class NexoCustomOresX extends JavaPlugin {
 
     public String getPlayerLanguage(UUID uuid) {
         UserData data = userDataCache.get(uuid);
-        return (data != null) ? data.getLanguage() : "en_us";
+        if (data != null) return data.getLanguage();
+        return pendingLanguages.getOrDefault(uuid, "en_us");
     }
 
     public void setPlayerLanguage(UUID uuid, String lang) {
+        if (uuid == null || lang == null) return;
+        String normalized = lang.toLowerCase(java.util.Locale.ROOT);
+        boolean supported = java.util.Arrays.stream(TranslationManager.SUPPORTED_LOCALES)
+                .anyMatch(locale -> locale.equalsIgnoreCase(normalized));
+        if (!supported) return;
+        pendingLanguages.put(uuid, normalized);
         UserData data = userDataCache.get(uuid);
         if (data != null) {
-            data.setLanguage(lang);
+            data.setLanguage(normalized);
+            pendingLanguages.remove(uuid, normalized);
             saveUserDataAsync(data);
         }
+    }
+
+    public String getConfiguredMessage(String key, String fallback) {
+        return messagesConfig == null ? fallback : messagesConfig.getString(key, fallback);
+    }
+
+    public java.util.List<String> getConfiguredCommands(String key, java.util.List<String> fallback) {
+        if (commandsConfig == null || !commandsConfig.isList(key)) return fallback;
+        java.util.List<String> configured = commandsConfig.getStringList(key);
+        return configured.isEmpty() ? fallback : configured;
     }
 
     public UserData getCachedUserData(UUID uuid) { return userDataCache.get(uuid); }

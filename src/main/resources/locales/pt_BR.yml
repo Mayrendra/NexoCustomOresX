@@ -8,3 +8,13 @@ wg_crop_denied: "<red>? [WorldGuard] Voce nao pode colher plantas personalizadas
 world_locked: "<red>? Este mundo esta atualmente bloqueado na rotacao!"
 wg_ore_denied: "<red>? [WorldGuard] Voce nao pode minerar minerios personalizados nesta regiao!"
 rotation_complete: "<gold>? ROTACAO DE MUNDOS DE 24 HORAS CONCLUIDA! 3 novos mundos abertos."
+gui:
+  title.dashboard: "Perfil de minérios"
+  title.encyclopedia: "Guia de minérios"
+  title.worlds: "Portal de mundos"
+  title.themes: "Paleta"
+  title.language: "Idiomas"
+  title.operator: "Central do operador"
+  rotation: "Rotação de mundos de 24 horas"
+  time_remaining: "Tempo restante"
+  world_border: "Limite do mundo"

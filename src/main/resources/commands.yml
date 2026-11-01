@@ -1,0 +1,20 @@
+# Command help text. Edit these lines to customize /customores help and /nexocustom help.
+player_help:
+  - "<gold><bold>PLAYER COMMANDS</bold></gold>"
+  - "<yellow>/customores</yellow> <gray>- Open your profile dashboard</gray>"
+  - "<yellow>/customores wiki</yellow> <gray>- Browse the custom ore encyclopedia</gray>"
+  - "<yellow>/customores worlds</yellow> <gray>- View the 3 active worlds and 2 rotating reserves</gray>"
+  - "<yellow>/customores tp <world></yellow> <gray>- Enter an active mining world</gray>"
+  - "<yellow>/customores theme</yellow> <gray>- Choose your interface palette</gray>"
+  - "<yellow>/polyglot [locale]</yellow> <gray>- Change language (14 locales)</gray>"
+admin_help:
+  - "<gold><bold>OPERATOR COMMANDS</bold></gold>"
+  - "<yellow>/nexocustom</yellow> <gray>- Open the operator center</gray>"
+  - "<yellow>/nexocustom antivirus</yellow> <gray>- Audit plugin integrity and runtime state</gray>"
+  - "<yellow>/nexocustom scan [radius]</yellow> <gray>- Scan loaded chunks for duplicate ore blocks</gray>"
+  - "<yellow>/nexocustom cycle</yellow> <gray>- Rotate the 24-hour world gateway</gray>"
+  - "<yellow>/nexocustom worlds status|reset <world|all> confirm</yellow> <gray>- Inspect or reset an approved world</gray>"
+  - "<yellow>/nexocustom worldgen start <world|all></yellow> <gray>- Resume throttled world pre-generation</gray>"
+  - "<yellow>/nexocustom rollback <player></yellow> <gray>- Restore a saved inventory snapshot</gray>"
+  - "<yellow>/nexocustom ores reload</yellow> <gray>- Reload ore definitions</gray>"
+  - "<yellow>/nexocustom reload</yellow> <gray>- Reload plugin configuration</gray>"

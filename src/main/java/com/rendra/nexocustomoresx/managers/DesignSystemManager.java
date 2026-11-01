@@ -29,6 +29,8 @@ public class DesignSystemManager {
     private final NexoCustomOresX plugin;
     private final File designTokensFile;
     private FileConfiguration tokensConfig;
+    private final File playerThemesFile;
+    private FileConfiguration playerThemesConfig;
 
     private String serverDefaultTheme = "ROYAL_GOLD";
     private final Map<String, ThemeToken> themeRegistry = new LinkedHashMap<>();
@@ -37,6 +39,7 @@ public class DesignSystemManager {
     public DesignSystemManager(NexoCustomOresX plugin) {
         this.plugin = plugin;
         this.designTokensFile = new File(plugin.getDataFolder(), "design_tokens.yml");
+        this.playerThemesFile = new File(plugin.getDataFolder(), "player-themes.yml");
     }
 
     public void loadDesignTokens() {
@@ -45,6 +48,20 @@ public class DesignSystemManager {
         }
         tokensConfig = YamlConfiguration.loadConfiguration(designTokensFile);
         themeRegistry.clear();
+        playerThemesConfig = YamlConfiguration.loadConfiguration(playerThemesFile);
+        playerThemeSelection.clear();
+        ConfigurationSection savedPlayers = playerThemesConfig.getConfigurationSection("players");
+        if (savedPlayers != null) {
+            for (String uuid : savedPlayers.getKeys(false)) {
+                String theme = savedPlayers.getString(uuid, "").toUpperCase(Locale.ROOT);
+                if (!theme.isBlank()) {
+                    try { playerThemeSelection.put(UUID.fromString(uuid), theme); }
+                    catch (IllegalArgumentException invalidUuid) {
+                        plugin.getLogger().warning("Ignoring invalid UUID in player-themes.yml: " + uuid);
+                    }
+                }
+            }
+        }
 
         serverDefaultTheme = tokensConfig.getString("server_default_theme", "ROYAL_GOLD").toUpperCase();
         ConfigurationSection themesSec = tokensConfig.getConfigurationSection("themes");
@@ -84,8 +101,18 @@ public class DesignSystemManager {
     }
 
     public void setPlayerTheme(Player player, String themeKey) {
-        ThemeToken token = getTheme(themeKey);
+        ThemeToken token = themeKey == null ? null : themeRegistry.get(themeKey.toUpperCase(Locale.ROOT));
+        if (token == null) {
+            player.sendMessage(Component.text("Unknown interface theme.", NamedTextColor.RED));
+            return;
+        }
         playerThemeSelection.put(player.getUniqueId(), token.id());
+        playerThemesConfig.set("players." + player.getUniqueId(), token.id());
+        try {
+            playerThemesConfig.save(playerThemesFile);
+        } catch (IOException e) {
+            plugin.getLogger().warning("Could not save theme preference for " + player.getName() + ": " + e.getMessage());
+        }
 
         player.playSound(player.getLocation(), token.soundScheme(), 1.0f, 1.2f);
         player.sendMessage(MiniMessage.miniMessage().deserialize(
@@ -132,6 +159,10 @@ public class DesignSystemManager {
 
     public Collection<ThemeToken> getAllThemes() {
         return themeRegistry.values();
+    }
+
+    public boolean hasTheme(String themeKey) {
+        return themeKey != null && themeRegistry.containsKey(themeKey.toUpperCase(Locale.ROOT));
     }
 
     private ThemeToken getDefaultFallbackTheme() {

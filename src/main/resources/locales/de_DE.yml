@@ -8,3 +8,13 @@ wg_crop_denied: "<red>? [WorldGuard] Du darfst in dieser Region keine benutzerde
 world_locked: "<red>? Diese Welt ist derzeit in der Rotation geschlossen!"
 wg_ore_denied: "<red>? [WorldGuard] Du darfst in dieser Region keine benutzerdefinierten Erze abbauen!"
 rotation_complete: "<gold>? 24-STUNDEN WELT-ROTATION ABGESCHLOSSEN! 3 neue Welten geoeffnet."
+gui:
+  title.dashboard: "Erzprofil"
+  title.encyclopedia: "Erzführer"
+  title.worlds: "Weltenportal"
+  title.themes: "Farbpalette"
+  title.language: "Sprachen"
+  title.operator: "Operatorzentrale"
+  rotation: "24-Stunden-Weltrotation"
+  time_remaining: "Verbleibende Zeit"
+  world_border: "Weltgrenze"

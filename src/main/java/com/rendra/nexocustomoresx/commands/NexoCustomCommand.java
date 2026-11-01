@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dedicated Operator & Administrator Command Suite for NexoCustomOresX v1.2 (/nexocustom).
+ * Dedicated Operator & Administrator Command Suite for NexoCustomOresX v2.0 (/nexocustom).
  * Features full cyber-security diagnostics, vault rollback, 24h world rotation,
  * dynamic ore configuration, and in-game design token management with comprehensive tab completion.
  */
@@ -41,7 +41,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!hasAdminPermission(sender)) {
-            sender.sendMessage(Component.text("✘ Access Denied. Requires 'nexocustomores.admin' permission.", NamedTextColor.RED));
+            sender.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("no_permission", "<red>You do not have permission to use this command.")));
             return true;
         }
 
@@ -424,7 +424,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
 
             case "reload" -> {
                 plugin.reloadAllConfigurations();
-                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.9.0 reloaded successfully! (Configs, ores.yml, menus, design tokens, locales)", NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("✔ NexoCustomOresX v2.0.0 reloaded successfully! (Configs, messages, commands, ores, menus, themes, locales)", NamedTextColor.GREEN));
                 return true;
             }
 
@@ -438,22 +438,9 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendAdminHelp(CommandSender sender) {
-        sender.sendMessage(Component.text("━━━━━━━━━━━━ [ NEXOCUSTOM OPERATOR MANUAL ] ━━━━━━━━━━━━", NamedTextColor.GOLD, TextDecoration.BOLD));
-        sender.sendMessage(Component.text("/nexocustom inspect <player> - Audit player vault & dupe score", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom rollback <player> - Restore inventory from MySQL vault", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom scan [radius] - Scan chunks for dupe anomalies", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom freeze / unfreeze <player> - Toggle player lockdown", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom quarantine <player> - Isolate player to secure observation", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom antivirus - Run server cybersecurity & vulnerability audit", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom cycle - Force 24h world rotation immediately", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom worlds status|cycle|reset <world|all> confirm - Manage 3 active + 2 reserve worlds", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom worldgen start <world|all>|status|cancel - Throttled 5000x5000 island generation", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom border <world> <size> - Set custom world border (max 5000)", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom ores <reload|list|info <ore>> - Manage custom ores config", NamedTextColor.YELLOW));
-        sender.sendMessage(Component.text("/nexocustom theme <list|setserver|builder> - In-Game Design System Builder", NamedTextColor.YELLOW));
-        sender.sendMessage(Component.text("/nexocustom give <player> <item> [qty] - Give custom ores items", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("/nexocustom reload - Reload all configurations, ores, and translations", NamedTextColor.GREEN));
-        sender.sendMessage(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", NamedTextColor.DARK_GRAY));
+        for (String line : plugin.getConfiguredCommands("admin_help", List.of("<yellow>/nexocustom</yellow> <gray>- Open the operator center</gray>"))) {
+            sender.sendMessage(plugin.getTranslationManager().parse(line));
+        }
     }
 
     @Override
