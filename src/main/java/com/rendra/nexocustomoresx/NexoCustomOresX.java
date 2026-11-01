@@ -15,6 +15,7 @@ import com.rendra.nexocustomoresx.listeners.SecurityProtectionListener;
 import com.rendra.nexocustomoresx.managers.*;
 import com.rendra.nexocustomoresx.models.UserData;
 import com.rendra.nexocustomoresx.ui.CustomUIManager;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -24,6 +25,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -40,6 +44,7 @@ public class NexoCustomOresX extends JavaPlugin {
     private TranslationManager translationManager;
     private RollbackPreventionManager rollbackPreventionManager;
     private WorldRotationManager worldRotationManager;
+    private WorldPregenManager worldPregenManager;
     private CustomUIManager customUIManager;
     private AntiDupeManager antiDupeManager;
     private SecurityScanner securityScanner;
@@ -48,6 +53,8 @@ public class NexoCustomOresX extends JavaPlugin {
 
     private FileConfiguration mysqlConfig;
     private FileConfiguration securityConfig;
+    private FileConfiguration worldgenConfig;
+    private FileConfiguration resetConfig;
     private final Map<UUID, UserData> userDataCache = new ConcurrentHashMap<>();
 
     @Override
@@ -62,14 +69,17 @@ public class NexoCustomOresX extends JavaPlugin {
         printStartupBanner();
 
         // 1. Save and load configuration files
-        saveDefaultConfig();
-        saveResourceIfNotExists("mysql.yml");
-        saveResourceIfNotExists("worlds.yml");
-        saveResourceIfNotExists("security.yml");
-        saveResourceIfNotExists("ores.yml");
-        saveResourceIfNotExists("design_tokens.yml");
-        saveResourceIfNotExists("guis.yml");
-        saveResourceIfNotExists("menus.yml");
+        updateBundledYaml("config.yml");
+        updateBundledYaml("mysql.yml");
+        updateBundledYaml("worlds.yml");
+        updateBundledYaml("worldgen.yml");
+        updateBundledYaml("reset.yml");
+        updateBundledYaml("security.yml");
+        updateBundledYaml("ores.yml");
+        updateBundledYaml("design_tokens.yml");
+        updateBundledYaml("guis.yml");
+        updateBundledYaml("menus.yml");
+        reloadConfig();
         loadCustomConfigs();
 
         // 2. Initialize Managers & Security Suite
@@ -97,6 +107,7 @@ public class NexoCustomOresX extends JavaPlugin {
         GeyserHook.initialize();
 
         this.worldRotationManager = new WorldRotationManager(this);
+        this.worldPregenManager = new WorldPregenManager(this, worldRotationManager);
         initializeWorldsWhenNexoIsReady();
 
         // 4. Register Event Listeners
@@ -111,6 +122,8 @@ public class NexoCustomOresX extends JavaPlugin {
             NexoCustomCommand executor = new NexoCustomCommand(this);
             opCmd.setExecutor(executor);
             opCmd.setTabCompleter(executor);
+        } else {
+            getLogger().severe("Command 'nexocustom' is missing from plugin.yml; operator command suite cannot be registered.");
         }
 
         PluginCommand playerCmd = getCommand("customores");
@@ -118,6 +131,8 @@ public class NexoCustomOresX extends JavaPlugin {
             CustomOresCommand executor = new CustomOresCommand(this);
             playerCmd.setExecutor(executor);
             playerCmd.setTabCompleter(executor);
+        } else {
+            getLogger().severe("Command 'customores' is missing from plugin.yml; player commands cannot be registered.");
         }
 
         PluginCommand polyglotCmd = getCommand("polyglot");
@@ -125,6 +140,8 @@ public class NexoCustomOresX extends JavaPlugin {
             PolyglotCommand executor = new PolyglotCommand(this);
             polyglotCmd.setExecutor(executor);
             polyglotCmd.setTabCompleter(executor);
+        } else {
+            getLogger().severe("Command 'polyglot' is missing from plugin.yml; language command cannot be registered.");
         }
 
         // 6. Periodic Anti-Rollback Snapshot Task (Runs every 30 seconds for active custom ore holders)
@@ -139,13 +156,14 @@ public class NexoCustomOresX extends JavaPlugin {
             }
         }.runTaskTimer(this, 600L, 600L);
 
-        getLogger().info("✔ NexoCustomOresX v1.7.0 initialized. World startup is deferred while Nexo registers custom items.");
+        getLogger().info("✔ NexoCustomOresX v1.8.0 initialized. World startup is deferred while Nexo registers custom items.");
     }
 
     private void initializeWorldsWhenNexoIsReady() {
         if (!NexoHook.isAvailable()) {
             getLogger().warning("Nexo is not installed/enabled. Custom ore world generation will be unavailable; opening worlds without placeholder ore blocks.");
             worldRotationManager.initialize();
+            startConfiguredPregen();
             return;
         }
         new org.bukkit.scheduler.BukkitRunnable() {
@@ -157,19 +175,34 @@ public class NexoCustomOresX extends JavaPlugin {
                 if (NexoHook.isItemRegistryReady()) {
                     cancel();
                     worldRotationManager.initialize();
+                    startConfiguredPregen();
                     getLogger().info("Nexo item registry is ready; starting custom ore worlds.");
                 } else if (attempts >= 60) {
                     cancel();
                     getLogger().severe("Nexo custom item registry did not become ready within 60 seconds. Starting without ore generation to avoid placing plain Note Blocks.");
                     worldRotationManager.initialize();
+                    startConfiguredPregen();
                 }
             }
         }.runTaskTimer(this, 20L, 20L);
     }
 
+    private void startConfiguredPregen() {
+        if (worldgenConfig.getBoolean("pregen.auto_start", false)) {
+            if (!NexoHook.isItemRegistryReady()) {
+                getLogger().warning("[WorldGen] Automatic pre-generation is waiting for Nexo's custom item registry; it was not started.");
+                return;
+            }
+            getLogger().warning("[WorldGen] Automatic pre-generation is enabled. This will generate 98,596 chunks per world and can run for many hours; throttle is controlled by worldgen.yml.");
+            if (!worldPregenManager.start("all")) {
+                getLogger().severe("[WorldGen] Could not start configured pre-generation.");
+            }
+        }
+    }
+
     @Override
     public void onDisable() {
-        getLogger().info("Shutting down NexoCustomOresX v1.7.0. Persisting online player snapshots...");
+        getLogger().info("Shutting down NexoCustomOresX v1.8.0. Persisting online player snapshots...");
 
         // Synchronously save player snapshots on disable (Prevents IllegalPluginAccessException)
         if (rollbackPreventionManager != null) {
@@ -178,6 +211,7 @@ public class NexoCustomOresX extends JavaPlugin {
             }
         }
 
+        if (worldPregenManager != null) worldPregenManager.shutdown();
         if (worldRotationManager != null) worldRotationManager.shutdown();
         SecurityProtectionListener.clearTrackedPlacements();
 
@@ -187,28 +221,46 @@ public class NexoCustomOresX extends JavaPlugin {
     }
 
     private void printStartupBanner() {
-        String banner = """
-                
-                 _   _                 ____          _                     ___               __  __
-                | \\ | | _____  ___   _/ ___|   _ ___| |_ ___  _ __ ___    / _ \\ _ __ ___  ___ \\ \\/ /
-                |  \\| |/ _ \\ \\/ / | | | |  | | | / __| __/ _ \\| '_ ` _ \\  | | | | '__/ _ \\/ __| \\  /\s
-                | |\\  |  __/>  <| |_| | |__| |_| \\__ \\ || (_) | | | | | | | |_| | | |  __/\\__ \\ /  \\\s
-                |_| \\_|\\___/_/\\_\\\\__,_|\\____\\__,_|___/\\__\\___/|_| |_| |_|  \\___/|_|  \\___||___//_/\\_\\
-                =====================================================================================
-                  NexoCustomOresX  v1.7.0
-                  Author: By Rendra
-                  High-Performance Nexo, MMOItems & WorldGuard Engine
-                  Bedrock Geyser & Multi-Version (Java 25/26) Support
-                  Status: In-Game Custom GUI & Cyber Security Shield ACTIVE
-                =====================================================================================
-                """;
-        getLogger().info("\n" + banner);
+        var console = getServer().getConsoleSender();
+        MiniMessage mm = MiniMessage.miniMessage();
+        console.sendMessage(mm.deserialize("<gradient:#46D8C9:#E3AA5B><bold>✦ NexoCustomOresX v1.8.0 ✦</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<aqua>Author: <gold>By Rendra</gold> <dark_gray>|</dark_gray> Custom Ores • Worlds • GUI</aqua>"));
+        console.sendMessage(mm.deserialize("<dark_aqua>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</dark_aqua>"));
     }
 
-    private void saveResourceIfNotExists(String resourcePath) {
+    public void updateBundledYaml(String resourcePath) {
         File file = new File(getDataFolder(), resourcePath);
-        if (!file.exists()) {
-            saveResource(resourcePath, false);
+        try (InputStream stream = getResource(resourcePath)) {
+            if (stream == null) {
+                getLogger().warning("Bundled default is missing: " + resourcePath);
+                return;
+            }
+            YamlConfiguration defaults = YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(stream, StandardCharsets.UTF_8));
+            YamlConfiguration existing = file.exists()
+                    ? YamlConfiguration.loadConfiguration(file)
+                    : new YamlConfiguration();
+            mergeMissingDefaults(defaults, existing);
+            existing.save(file);
+        } catch (Exception e) {
+            getLogger().severe("Failed to merge defaults into " + resourcePath + ": " + e.getMessage());
+        }
+    }
+
+    private void mergeMissingDefaults(org.bukkit.configuration.ConfigurationSection defaults,
+                                      org.bukkit.configuration.ConfigurationSection existing) {
+        for (String key : defaults.getKeys(false)) {
+            org.bukkit.configuration.ConfigurationSection defaultChild = defaults.getConfigurationSection(key);
+            if (defaultChild != null) {
+                org.bukkit.configuration.ConfigurationSection existingChild = existing.getConfigurationSection(key);
+                if (existingChild == null) {
+                    existing.set(key, null);
+                    existingChild = existing.createSection(key);
+                }
+                mergeMissingDefaults(defaultChild, existingChild);
+            } else if (!existing.contains(key)) {
+                existing.set(key, defaults.get(key));
+            }
         }
     }
 
@@ -218,11 +270,18 @@ public class NexoCustomOresX extends JavaPlugin {
 
         File secFile = new File(getDataFolder(), "security.yml");
         this.securityConfig = YamlConfiguration.loadConfiguration(secFile);
+        this.worldgenConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "worldgen.yml"));
+        this.resetConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "reset.yml"));
     }
 
     public void reloadAllConfigurations() {
+        for (String path : new String[]{"config.yml", "mysql.yml", "worlds.yml", "worldgen.yml", "reset.yml", "security.yml", "ores.yml",
+                "design_tokens.yml", "guis.yml", "menus.yml"}) {
+            updateBundledYaml(path);
+        }
         reloadConfig();
         loadCustomConfigs();
+        if (worldRotationManager != null) worldRotationManager.reloadConfiguration();
         if (oreConfigManager != null) {
             oreConfigManager.loadOres();
         }
@@ -349,6 +408,7 @@ public class NexoCustomOresX extends JavaPlugin {
     public TranslationManager getTranslationManager() { return translationManager; }
     public RollbackPreventionManager getRollbackPreventionManager() { return rollbackPreventionManager; }
     public WorldRotationManager getWorldRotationManager() { return worldRotationManager; }
+    public WorldPregenManager getWorldPregenManager() { return worldPregenManager; }
     public CustomUIManager getCustomUIManager() { return customUIManager; }
     public AntiDupeManager getAntiDupeManager() { return antiDupeManager; }
     public SecurityScanner getSecurityScanner() { return securityScanner; }
@@ -356,4 +416,6 @@ public class NexoCustomOresX extends JavaPlugin {
     public DesignSystemManager getDesignSystemManager() { return designSystemManager; }
     public FileConfiguration getMysqlConfig() { return mysqlConfig; }
     public FileConfiguration getSecurityConfig() { return securityConfig; }
+    public FileConfiguration getWorldgenConfig() { return worldgenConfig; }
+    public FileConfiguration getResetConfig() { return resetConfig; }
 }

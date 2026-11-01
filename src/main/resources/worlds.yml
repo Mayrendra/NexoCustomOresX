@@ -5,6 +5,8 @@
 
 rotation:
   start_timestamp: 0
+  # Retention cursor: each 24h cycle keeps one current world and exchanges the other two.
+  next_cycle_index: 0
   active_worlds:
     - "world_aurium_highlands"
     - "world_sunstone_barrens"
@@ -15,24 +17,34 @@ worlds_pool:
     display_name: "Aurium Highlands"
     description: "Everywhere, surface down to Y 0. Tier 2 Weapons & all Rough Gems."
     border_size: 5000.0
+    spawn_x: 0
+    spawn_z: 0
     primary_ore: "aurium_ore"
   world_sunstone_barrens:
     display_name: "Sunstone Barrens"
     description: "Deserts & Badlands. Tier 3 Weapons & Attack Gems."
     border_size: 5000.0
+    spawn_x: 80
+    spawn_z: -24
     primary_ore: "sunstone_ore"
   world_moonstone_caverns:
     display_name: "Moonstone Caverns"
     description: "Deep caves (more at night). Defense Gems & Armor."
     border_size: 5000.0
+    spawn_x: -32
+    spawn_z: 16
     primary_ore: "moonstone_ore"
   world_frostite_glacier:
     display_name: "Frostite Glacier"
     description: "Tundra & Ice Mountains. Control Gems (Slow, Freeze CC)."
     border_size: 5000.0
+    spawn_x: 48
+    spawn_z: 48
     primary_ore: "frostite_ore"
   world_voidite_abyss:
     display_name: "Voidite Abyss"
     description: "Deepest (below Y -40), rare. Tier 4 Weapons & Radiant Gems."
     border_size: 5000.0
+    spawn_x: 24
+    spawn_z: -24
     primary_ore: "voidite_ore"

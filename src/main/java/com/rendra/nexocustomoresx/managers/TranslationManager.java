@@ -44,15 +44,19 @@ public class TranslationManager {
         for (String locale : SUPPORTED_LOCALES) {
             String fileName = locale + ".yml";
             File file = new File(localesFolder, fileName);
-            if (!file.exists()) {
-                plugin.saveResource("locales/" + fileName, false);
-            }
+            plugin.updateBundledYaml("locales/" + fileName);
             FileConfiguration config = YamlConfiguration.loadConfiguration(file);
 
             // Defaults from internal jar
             InputStream defStream = plugin.getResource("locales/" + fileName);
             if (defStream != null) {
                 config.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(defStream, StandardCharsets.UTF_8)));
+                config.options().copyDefaults(true);
+                try {
+                    config.save(file);
+                } catch (java.io.IOException e) {
+                    plugin.getLogger().warning("Could not update locale defaults for " + fileName + ": " + e.getMessage());
+                }
             }
 
             localeConfigs.put(locale.toLowerCase(), config);

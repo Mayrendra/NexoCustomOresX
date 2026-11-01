@@ -62,11 +62,8 @@ public class DesignSystemManager {
                 String tag = t.getString("tag", "[THEME]");
 
                 Sound sound;
-                try {
-                    sound = Sound.valueOf(t.getString("sound_scheme", "ENTITY_EXPERIENCE_ORB_PICKUP"));
-                } catch (Exception e) {
-                    sound = Sound.ENTITY_EXPERIENCE_ORB_PICKUP;
-                }
+                sound = SoundResolver.resolve(t.getString("sound_scheme", "ENTITY_EXPERIENCE_ORB_PICKUP"),
+                        Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
 
                 ThemeToken token = new ThemeToken(key.toUpperCase(), name, primary, secondary, accent, sound, border, tag);
                 themeRegistry.put(key.toUpperCase(), token);

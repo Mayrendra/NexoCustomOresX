@@ -1,0 +1,9 @@
+# Worlds that leave the active three-world rotation are regenerated to pristine terrain.
+on_rotation: true
+
+# Keep one complete prior world folder under the server-root hidden folder .nexocustomoresx-reset-backups/.
+# This can use a large amount of disk space. Disabled by default.
+keep_one_backup: false
+
+# Operator reset commands need the explicit 'confirm' subcommand.
+require_confirmation: true

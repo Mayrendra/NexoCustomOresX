@@ -1,0 +1,16 @@
+# World footprint and performance controls for NexoCustomOresX.
+# 5000 blocks is the square world-border width. Chunk generation is progressive.
+border:
+  size: 5000
+
+island:
+  sea_level: 63
+  coast_width: 280
+
+pregen:
+  # Generate all five world borders after Nexo's item registry is ready.
+  # Disable this if the server lacks CPU/disk capacity; resume with /nexocustom worldgen start all.
+  auto_start: true
+  # One asynchronous chunk request every N ticks; Paper controls its chunk queue.
+  interval_ticks: 4
+  progress_save_every_chunks: 256

@@ -235,6 +235,67 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
 
+            case "worldgen", "pregen" -> {
+                if (args.length == 1 || args[1].equalsIgnoreCase("status")) {
+                    sender.sendMessage(Component.text(plugin.getWorldPregenManager().getStatus(), NamedTextColor.AQUA));
+                    return true;
+                }
+                if (args[1].equalsIgnoreCase("cancel")) {
+                    plugin.getWorldPregenManager().cancel();
+                    sender.sendMessage(Component.text("Chunk pre-generation stopped. Saved progress will resume next time.", NamedTextColor.YELLOW));
+                    return true;
+                }
+                if (args[1].equalsIgnoreCase("start") && args.length >= 3) {
+                    if (!plugin.getWorldPregenManager().start(args[2])) {
+                        sender.sendMessage(Component.text("Use /nexocustom worldgen start <whitelisted-world|all>. A job may already be running.", NamedTextColor.RED));
+                        return true;
+                    }
+                    sender.sendMessage(Component.text("Started throttled pre-generation for " + args[2] + ". The 5000x5000 border covers 314x314 chunks per world; use /nexocustom worldgen status to monitor it.", NamedTextColor.GREEN));
+                    return true;
+                }
+                sender.sendMessage(Component.text("Usage: /nexocustom worldgen <status|start <world|all>|cancel>", NamedTextColor.YELLOW));
+                return true;
+            }
+
+            case "worlds" -> {
+                if (args.length == 1 || args[1].equalsIgnoreCase("status")) {
+                    sender.sendMessage(Component.text("World cycle: " + plugin.getWorldRotationManager().getFormattedRemainingTime() + " remaining.", NamedTextColor.GOLD));
+                    sender.sendMessage(Component.text("Active (3): " + String.join(", ", plugin.getWorldRotationManager().getActiveWorldNames()), NamedTextColor.AQUA));
+                    List<String> reserve = plugin.getWorldRotationManager().getWorldNames().stream()
+                            .filter(name -> !plugin.getWorldRotationManager().isWorldActive(name)).toList();
+                    sender.sendMessage(Component.text("Reserve (2): " + String.join(", ", reserve), NamedTextColor.GRAY));
+                    return true;
+                }
+                if (args[1].equalsIgnoreCase("cycle")) {
+                    plugin.getWorldRotationManager().rotateWorlds(true);
+                    sender.sendMessage(Component.text("The next deterministic 3/2 world cycle has started.", NamedTextColor.GREEN));
+                    return true;
+                }
+                boolean resetNeedsConfirmation = plugin.getResetConfig().getBoolean("require_confirmation", true);
+                boolean resetConfirmed = args.length >= 4 && args[3].equalsIgnoreCase("confirm");
+                if (args[1].equalsIgnoreCase("reset") && args.length >= 3 && (!resetNeedsConfirmation || resetConfirmed)) {
+                    String worldName = args[2];
+                    if (!worldName.equalsIgnoreCase("all") && plugin.getWorldRotationManager().getWorldInfo(worldName) == null) {
+                        sender.sendMessage(Component.text("Unknown world. Choose one of the five listed by /nexocustom worlds status.", NamedTextColor.RED));
+                        return true;
+                    }
+                    sender.sendMessage(Component.text("Reset started for " + worldName + "; players will be moved out first. This removes mined blocks in the selected world(s).", NamedTextColor.YELLOW));
+                    java.util.function.Consumer<Boolean> resetResult = success -> {
+                        sender.sendMessage(Component.text(
+                                success ? "World reset complete; theme terrain and mining veins will regenerate as chunks load." : "At least one reset failed; check the console and world folders before retrying.",
+                                success ? NamedTextColor.GREEN : NamedTextColor.RED));
+                        if (success && plugin.getWorldgenConfig().getBoolean("pregen.auto_start", false)) {
+                            Bukkit.getScheduler().runTaskLater(plugin, () -> plugin.getWorldPregenManager().start("all"), 40L);
+                        }
+                    };
+                    if (worldName.equalsIgnoreCase("all")) plugin.getWorldRotationManager().resetAllWorlds(resetResult);
+                    else plugin.getWorldRotationManager().resetWorld(worldName, true, resetResult);
+                    return true;
+                }
+                sender.sendMessage(Component.text("Usage: /nexocustom worlds <status|cycle|reset <world|all>" + (resetNeedsConfirmation ? " confirm>" : ">"), NamedTextColor.YELLOW));
+                return true;
+            }
+
             case "border" -> {
                 if (args.length < 3) {
                     sender.sendMessage(Component.text("Usage: /nexocustom border <world> <size> (Max 5000)", NamedTextColor.RED));
@@ -360,7 +421,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
 
             case "reload" -> {
                 plugin.reloadAllConfigurations();
-                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.7.0 reloaded successfully! (Configs, ores.yml, menus, design tokens, locales)", NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.8.0 reloaded successfully! (Configs, ores.yml, menus, design tokens, locales)", NamedTextColor.GREEN));
                 return true;
             }
 
@@ -382,6 +443,8 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("/nexocustom quarantine <player> - Isolate player to secure observation", NamedTextColor.AQUA));
         sender.sendMessage(Component.text("/nexocustom antivirus - Run server cybersecurity & vulnerability audit", NamedTextColor.AQUA));
         sender.sendMessage(Component.text("/nexocustom cycle - Force 24h world rotation immediately", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom worlds status|cycle|reset <world|all> confirm - Manage 3 active + 2 reserve worlds", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("/nexocustom worldgen start <world|all>|status|cancel - Throttled 5000x5000 island generation", NamedTextColor.AQUA));
         sender.sendMessage(Component.text("/nexocustom border <world> <size> - Set custom world border (max 5000)", NamedTextColor.AQUA));
         sender.sendMessage(Component.text("/nexocustom ores <reload|list|info <ore>> - Manage custom ores config", NamedTextColor.YELLOW));
         sender.sendMessage(Component.text("/nexocustom theme <list|setserver|builder> - In-Game Design System Builder", NamedTextColor.YELLOW));
@@ -397,7 +460,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             return filterPrefix(List.of(
                     "inspect", "rollback", "scan", "freeze", "unfreeze", "quarantine",
-                    "antivirus", "cycle", "border", "ores", "theme", "give", "reload"
+                    "antivirus", "cycle", "worlds", "worldgen", "border", "ores", "theme", "give", "reload"
             ), args[0]);
         }
 
@@ -412,6 +475,10 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                         filterPrefix(List.of("reload", "list", "info"), args[1]);
                 case "theme" ->
                         filterPrefix(List.of("list", "setserver", "builder"), args[1]);
+                case "worlds" ->
+                        filterPrefix(List.of("status", "cycle", "reset"), args[1]);
+                case "worldgen", "pregen" ->
+                        filterPrefix(List.of("status", "start", "cancel"), args[1]);
                 default -> List.of();
             };
         }
@@ -436,6 +503,20 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
             if (sub.equals("border")) {
                 return filterPrefix(List.of("1000", "2000", "3000", "4000", "5000"), args[2]);
             }
+            if (sub.equals("worldgen") && args[1].equalsIgnoreCase("start")) {
+                List<String> choices = new ArrayList<>(plugin.getWorldRotationManager().getWorldNames());
+                choices.add("all");
+                return filterPrefix(choices, args[2]);
+            }
+            if (sub.equals("worlds") && args[1].equalsIgnoreCase("reset")) {
+                List<String> choices = new ArrayList<>(plugin.getWorldRotationManager().getWorldNames());
+                choices.add("all");
+                return filterPrefix(choices, args[2]);
+            }
+        }
+
+        if (args.length == 4 && args[0].equalsIgnoreCase("worlds") && args[1].equalsIgnoreCase("reset")) {
+            return filterPrefix(List.of("confirm"), args[3]);
         }
 
         return List.of();
