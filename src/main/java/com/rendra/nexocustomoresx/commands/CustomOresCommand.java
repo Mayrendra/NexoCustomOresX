@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dedicated player command interface for NexoCustomOresX v1.9.
+ * Dedicated player command interface for NexoCustomOresX v2.0.
  * Opens In-Game RPG Profile & Custom GUI Dashboard (No Book UI).
  */
 public class CustomOresCommand implements CommandExecutor, TabCompleter {
@@ -33,12 +33,12 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Component.text("Only in-game players can execute /customores navigation commands.", NamedTextColor.RED));
+            sender.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("only_players", "<red>This command can only be used in-game.")));
             return true;
         }
 
         if (!player.hasPermission("nexocustomores.player.use")) {
-            player.sendMessage(Component.text("✘ You do not have permission to use /customores.", NamedTextColor.RED));
+            player.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("no_permission", "<red>You do not have permission to use this command.")));
             return true;
         }
 
@@ -62,12 +62,17 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
 
             case "theme" -> {
                 if (!player.hasPermission("nexocustomores.player.theme")) {
-                    player.sendMessage(Component.text("✘ Required permission: nexocustomores.player.theme", NamedTextColor.RED));
+                    player.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("no_theme_permission", "<red>You do not have permission to change your theme.")));
                     return true;
                 }
                 if (args.length >= 2) {
                     String themeKey = args[1].toUpperCase(Locale.ROOT);
+                    if (!plugin.getDesignSystemManager().hasTheme(themeKey)) {
+                        player.sendMessage(Component.text("Unknown theme. Open /customores theme to see the available palettes.", NamedTextColor.RED));
+                        return true;
+                    }
                     plugin.getDesignSystemManager().setPlayerTheme(player, themeKey);
+                    plugin.getCustomUIManager().openPlayerDashboard(player);
                 } else {
                     plugin.getCustomUIManager().openThemeSelectorGUI(player);
                 }
@@ -76,7 +81,7 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
 
             case "tp" -> {
                 if (!player.hasPermission("nexocustomores.player.teleport")) {
-                    player.sendMessage(Component.text("✘ Required permission: nexocustomores.player.teleport", NamedTextColor.RED));
+                    player.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("no_teleport_permission", "<red>You do not have permission to enter mining worlds.")));
                     return true;
                 }
                 if (args.length < 2) {
@@ -86,21 +91,21 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
                 WorldRotationManager.CustomWorldInfo knownWorld =
                         plugin.getWorldRotationManager().getWorldInfo(args[1]);
                 if (knownWorld == null) {
-                    player.sendMessage(Component.text("Unknown world. Choose one of the five official ore worlds.", NamedTextColor.RED));
+                    player.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("unknown_world", "<red>Unknown world. Use one of the five official ore worlds.")));
                     return true;
                 }
                 String targetWorld = knownWorld.name();
                 if (!plugin.getWorldRotationManager().isWorldActive(targetWorld)) {
-                    player.sendMessage(Component.text("✘ World '" + targetWorld + "' is currently locked by the 24-hour rotation.", NamedTextColor.RED));
+                    player.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("world_locked", "<red>This world is currently closed for the 24-hour rotation.")));
                     return true;
                 }
                 World w = Bukkit.getWorld(targetWorld);
                 if (w == null) {
-                    player.sendMessage(Component.text("This world is not loaded yet. Try again shortly; teleporting will not force a heavy world load.", NamedTextColor.YELLOW));
+                    player.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("world_not_loaded", "<yellow>This world is not ready yet. Please try again shortly.")));
                     return true;
                 }
                 player.teleport(w.getSpawnLocation());
-                player.sendMessage(Component.text("✔ Teleported to " + targetWorld + ". The 5000 × 5000 world border is active.", NamedTextColor.GREEN));
+                player.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("teleported", "<green>Teleported to <aqua>{world}</aqua>. The 5000 x 5000 world border is active.").replace("{world}", targetWorld)));
                 return true;
             }
 
@@ -116,15 +121,10 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
         }
     }
 
-    private void sendPlayerHelp(Player p) {
-        p.sendMessage(Component.text("━━━━━━━━━━━━ [ CUSTOM ORES PLAYER GUIDE ] ━━━━━━━━━━━━", NamedTextColor.GOLD, TextDecoration.BOLD));
-        p.sendMessage(Component.text("/customores - Open your profile dashboard", NamedTextColor.YELLOW));
-        p.sendMessage(Component.text("/customores wiki - Open the custom ore field guide", NamedTextColor.YELLOW));
-        p.sendMessage(Component.text("/customores worlds - Open the 24-hour world gateway", NamedTextColor.YELLOW));
-        p.sendMessage(Component.text("/customores tp <world> - Teleport to an active mining world", NamedTextColor.YELLOW));
-        p.sendMessage(Component.text("/customores theme - Open the palette selector", NamedTextColor.AQUA));
-        p.sendMessage(Component.text("/polyglot [code] - Set your language (for example, en_us)", NamedTextColor.AQUA));
-        p.sendMessage(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", NamedTextColor.DARK_GRAY));
+    private void sendPlayerHelp(Player player) {
+        for (String line : plugin.getConfiguredCommands("player_help", List.of("<yellow>/customores</yellow> <gray>- Open your profile dashboard</gray>"))) {
+            player.sendMessage(plugin.getTranslationManager().parse(line));
+        }
     }
 
     @Override

@@ -8,3 +8,13 @@ wg_crop_denied: "<red>? [WorldGuard] Ban khong the thu hoach cay trong tuy chinh
 world_locked: "<red>? The gioi nay hien dang dong trong chu ky!"
 wg_ore_denied: "<red>? [WorldGuard] Ban khong the khai thac quang tuy chinh trong khu vuc nay!"
 rotation_complete: "<gold>? LUAN PHIEN THE GIOI 24 GIO HOAN TAT! 3 the gioi moi da mo."
+gui:
+  title.dashboard: "Hồ sơ quặng"
+  title.encyclopedia: "Cẩm nang quặng"
+  title.worlds: "Cổng thế giới"
+  title.themes: "Bảng màu"
+  title.language: "Ngôn ngữ"
+  title.operator: "Trung tâm quản trị"
+  rotation: "Luân phiên thế giới 24 giờ"
+  time_remaining: "Thời gian còn lại"
+  world_border: "Ranh giới thế giới"

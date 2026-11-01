@@ -31,7 +31,7 @@ import java.util.Comparator;
 import java.util.UUID;
 
 /**
- * In-game GUI system with configurable menus and Nexo item icons for NexoCustomOresX v1.9.
+ * In-game GUI system with configurable menus and Nexo item icons for NexoCustomOresX v2.0.
  * Replaces Book UI with an RPG Profile & Dashboard GUI styled directly from player profile reference.
  */
 public class CustomUIManager {
@@ -69,13 +69,22 @@ public class CustomUIManager {
         return slot;
     }
 
-    private Component menuTitle(String key, String fallback) {
-        return MiniMessage.miniMessage().deserialize(guiConfig.getString("titles." + key, fallback));
+    private Component menuTitle(Player player, String key, String fallback) {
+        DesignSystemManager.ThemeToken theme = plugin.getDesignSystemManager().getPlayerTheme(player);
+        String title = guiConfig.getString("titles." + key, fallback);
+        String localized = plugin.getTranslationManager().getRaw(plugin.getTranslationManager().getPlayerLocale(player), "gui.title." + key);
+        if (!localized.equals("gui.title." + key)) {
+            String colorStart = "<gradient:{primary}:{secondary}><bold>";
+            String colorEnd = "</bold></gradient>";
+            title = colorStart + localized + colorEnd;
+        }
+        title = title.replace("{primary}", theme.primaryColor()).replace("{secondary}", theme.secondaryColor());
+        return MiniMessage.miniMessage().deserialize(title);
     }
 
-    private Inventory createMenu(String key, String titleKey, String fallbackTitle) {
+    private Inventory createMenu(Player player, String key, String titleKey, String fallbackTitle) {
         CustomMenuHolder holder = new CustomMenuHolder(key);
-        Inventory inventory = Bukkit.createInventory(holder, 54, menuTitle(titleKey, fallbackTitle));
+        Inventory inventory = Bukkit.createInventory(holder, 54, menuTitle(player, titleKey, fallbackTitle));
         holder.bind(inventory);
         return inventory;
     }
@@ -107,7 +116,7 @@ public class CustomUIManager {
      * Opens the Player RPG Profile & Dashboard GUI (Matching user's reference design photo).
      */
     public void openPlayerDashboard(Player player) {
-        Inventory inv = createMenu("dashboard", "dashboard", "<gradient:#50E6D2:#93F4D0><bold>" + DASHBOARD_TITLE + "</bold></gradient>");
+        Inventory inv = createMenu(player, "dashboard", "dashboard", "<gradient:#50E6D2:#93F4D0><bold>" + DASHBOARD_TITLE + "</bold></gradient>");
 
         UserData data = plugin.getCachedUserData(player.getUniqueId());
         int mined = (data != null) ? data.getOresMined() : 0;
@@ -243,7 +252,7 @@ public class CustomUIManager {
      * Opens the Custom Ores Encyclopedia GUI.
      */
     public void openOresEncyclopediaGUI(Player player) {
-        Inventory inv = createMenu("encyclopedia", "encyclopedia", "<gradient:#42D9CB:#E2C078><bold>" + ENCYCLOPEDIA_TITLE + "</bold></gradient>");
+        Inventory inv = createMenu(player, "encyclopedia", "encyclopedia", "<gradient:#42D9CB:#E2C078><bold>" + ENCYCLOPEDIA_TITLE + "</bold></gradient>");
 
         fillPixelCanvas(inv);
 
@@ -279,14 +288,14 @@ public class CustomUIManager {
      * Opens the 24H Rotating Custom Worlds Gateway GUI.
      */
     public void openWorldsGatewayGUI(Player player) {
-        Inventory inv = createMenu("worlds", "worlds", "<gradient:#33D9D1:#6DB8E5><bold>" + WORLDS_TITLE + "</bold></gradient>");
+        Inventory inv = createMenu(player, "worlds", "worlds", "<gradient:#33D9D1:#6DB8E5><bold>" + WORLDS_TITLE + "</bold></gradient>");
 
         fillPixelCanvas(inv);
 
         WorldRotationManager rotation = plugin.getWorldRotationManager();
         String timeLeft = rotation.getFormattedRemainingTime();
 
-        // 5 Custom Worlds
+        // Three worlds are active at once; the other two remain visible as locked reserves.
         inv.setItem(getMenuSlot("worlds", "aurium", 11), createWorldTeleportItem("aurium", "world_aurium_highlands", "Aurium Highlands", "Copper-green peaks rich in Aurium.", rotation, Material.SUNFLOWER));
         inv.setItem(getMenuSlot("worlds", "sunstone", 13), createWorldTeleportItem("sunstone", "world_sunstone_barrens", "Sunstone Barrens", "Warm canyons threaded with Sunstone.", rotation, Material.FIRE_CHARGE));
         inv.setItem(getMenuSlot("worlds", "moonstone", 15), createWorldTeleportItem("moonstone", "world_moonstone_caverns", "Moonstone Caverns", "Quiet geodes and deep crystal caves.", rotation, Material.AMETHYST_CLUSTER));
@@ -297,10 +306,10 @@ public class CustomUIManager {
         ItemStack info = new ItemStack(Material.CLOCK);
         ItemMeta im = info.getItemMeta();
         if (im != null) {
-            im.displayName(MiniMessage.miniMessage().deserialize("<gold><bold>Siklus Rotasi 24 Jam</bold></gold>"));
+            im.displayName(MiniMessage.miniMessage().deserialize("<gold><bold>" + tr(player, "gui.rotation", "24-Hour World Rotation") + "</bold></gold>"));
             im.lore(List.of(
-                    MiniMessage.miniMessage().deserialize("<gray>Waktu tersisa:</gray> <red><bold>" + timeLeft + "</bold></red>"),
-                    MiniMessage.miniMessage().deserialize("<gray>Batas World Border:</gray> <aqua>5000x5000 Maksimal</aqua>")
+                    MiniMessage.miniMessage().deserialize("<gray>" + tr(player, "gui.time_remaining", "Time remaining") + ":</gray> <red><bold>" + timeLeft + "</bold></red>"),
+                    MiniMessage.miniMessage().deserialize("<gray>" + tr(player, "gui.world_border", "World border") + ":</gray> <aqua>5000 x 5000</aqua>")
             ));
             info.setItemMeta(im);
         }
@@ -318,7 +327,7 @@ public class CustomUIManager {
      * Opens the In-Game Design System Theme Chooser GUI.
      */
     public void openThemeSelectorGUI(Player player) {
-        Inventory inv = createMenu("themes", "themes", "<gradient:#57D8C9:#D9B46A><bold>" + THEMES_TITLE + "</bold></gradient>");
+        Inventory inv = createMenu(player, "themes", "themes", "<gradient:#57D8C9:#D9B46A><bold>" + THEMES_TITLE + "</bold></gradient>");
 
         fillPixelCanvas(inv);
 
@@ -343,7 +352,7 @@ public class CustomUIManager {
      * Opens the 14-Language Polyglot Voice Hub GUI.
      */
     public void openLanguageSelectorGUI(Player player) {
-        Inventory inv = createMenu("languages", "language", "<gradient:#48CFC6:#A5E0D6><bold>" + LANG_TITLE + "</bold></gradient>");
+        Inventory inv = createMenu(player, "languages", "language", "<gradient:#48CFC6:#A5E0D6><bold>" + LANG_TITLE + "</bold></gradient>");
 
         fillPixelCanvas(inv);
 
@@ -388,7 +397,7 @@ public class CustomUIManager {
      * Opens the Operator Control Center GUI (/nexocustom).
      */
     public void openOperatorControlGUI(Player player) {
-        Inventory inv = createMenu("operator", "operator", "<gradient:#4DCFC7:#D9A05D><bold>" + OP_TITLE + "</bold></gradient>");
+        Inventory inv = createMenu(player, "operator", "operator", "<gradient:#4DCFC7:#D9A05D><bold>" + OP_TITLE + "</bold></gradient>");
 
         fillPixelCanvas(inv);
 
@@ -432,7 +441,7 @@ public class CustomUIManager {
     }
 
     public void openRollbackTargetGUI(Player admin) {
-        Inventory inv = createMenu("rollback-targets", "rollback_targets",
+        Inventory inv = createMenu(admin, "rollback-targets", "rollback_targets",
                 "<gradient:#4DCFC7:#D9A05D><bold>Inventory Recovery</bold></gradient>");
         fillPixelCanvas(inv);
         CustomMenuHolder holder = (CustomMenuHolder) inv.getHolder();
@@ -573,4 +582,10 @@ public class CustomUIManager {
         String n = item.getType().name();
         return n.substring(0, 1) + n.substring(1).toLowerCase().replace('_', ' ');
     }
+    private String tr(Player player, String key, String fallback) {
+        String value = plugin.getTranslationManager().getRaw(plugin.getTranslationManager().getPlayerLocale(player), key);
+        return value.equals(key) ? fallback : value;
+    }
+
 }
+

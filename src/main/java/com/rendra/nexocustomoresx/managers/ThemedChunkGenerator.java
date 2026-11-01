@@ -81,10 +81,16 @@ public final class ThemedChunkGenerator extends ChunkGenerator {
         }
     }
 
+    // Vanilla noise was previously left enabled. Paper supplied a vanilla terrain
+    // column before this method, and this generator did not clear blocks above its
+    // own height; that produced the visible square terrain seams and stray terrain.
+    @Override public boolean shouldGenerateNoise() { return false; }
     @Override public boolean shouldGenerateSurface() { return false; }
     @Override public boolean shouldGenerateBedrock() { return false; }
     @Override public boolean shouldGenerateCaves() { return false; }
-    @Override public boolean shouldGenerateDecorations() { return false; }
+    // BlockPopulator execution is part of the decoration stage. Disabling this
+    // also silently disabled CustomOrePopulator, leaving every world ore-free.
+    @Override public boolean shouldGenerateDecorations() { return true; }
     @Override public boolean shouldGenerateStructures() { return false; }
     @Override public boolean shouldGenerateMobs() { return true; }
     @Override public boolean isParallelCapable() { return true; }

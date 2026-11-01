@@ -8,3 +8,13 @@ wg_crop_denied: "<red>? [WorldGuard] Vous ne pouvez pas recolter de cultures per
 world_locked: "<red>? Ce monde est actuellement ferme dans la rotation !"
 wg_ore_denied: "<red>? [WorldGuard] Vous ne pouvez pas miner de minerais personnalises dans cette region !"
 rotation_complete: "<gold>? ROTATION DES MONDES DE 24H TERMINEE ! 3 nouveaux mondes ouverts."
+gui:
+  title.dashboard: "Profil des minerais"
+  title.encyclopedia: "Guide des minerais"
+  title.worlds: "Portail des mondes"
+  title.themes: "Palette"
+  title.language: "Langues"
+  title.operator: "Centre opérateur"
+  rotation: "Rotation des mondes sur 24 heures"
+  time_remaining: "Temps restant"
+  world_border: "Limite du monde"

@@ -34,6 +34,10 @@ public class PolyglotCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (!p.hasPermission("nexocustomores.player.polyglot")) {
+            p.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("no_language_permission", "<red>You do not have permission to change your language.")));
+            return true;
+        }
         // If no argument, open the Language Selector GUI
         if (args.length == 0) {
             plugin.getCustomUIManager().openLanguageSelectorGUI(p);
@@ -51,15 +55,14 @@ public class PolyglotCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!valid) {
-            p.sendMessage(Component.text("✘ Language code '" + targetCode + "' not recognized.", NamedTextColor.RED));
-            p.sendMessage(Component.text("Opening Polyglot Voice Hub for one-click selection...", NamedTextColor.GRAY));
+            p.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("invalid_language", "<red>Language code <yellow>{code}</yellow> is not supported.").replace("{code}", targetCode)));
             plugin.getCustomUIManager().openLanguageSelectorGUI(p);
             return true;
         }
 
         plugin.setPlayerLanguage(p.getUniqueId(), targetCode);
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.4f);
-        p.sendMessage(Component.text("✔ Voice language harmonized to: " + targetCode + " 🌐", NamedTextColor.GREEN));
+        p.sendMessage(plugin.getTranslationManager().parse(plugin.getConfiguredMessage("language_changed", "<green>Language changed to <aqua>{language}</aqua>.").replace("{language}", targetCode)));
         return true;
     }
 
