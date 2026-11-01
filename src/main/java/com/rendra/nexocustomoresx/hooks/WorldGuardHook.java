@@ -23,47 +23,50 @@ public class WorldGuardHook {
     private static StateFlag FLAG_MINE_CUSTOM_ORES;
     private static StateFlag FLAG_HARVEST_CUSTOM_CROPS;
     private static boolean worldGuardAvailable = false;
+    private static boolean registryWarningLogged = false;
 
     public static void registerFlags(Logger logger) {
         try {
             Class.forName("com.sk89q.worldguard.WorldGuard");
-            FlagRegistry registry = WorldGuard.getInstance().getFlagRegistry();
-
-            try {
-                StateFlag flag = new StateFlag("mine-custom-ores", true);
-                registry.register(flag);
-                FLAG_MINE_CUSTOM_ORES = flag;
-                logger.info("[WorldGuardHook] Registered custom flag: mine-custom-ores");
-            } catch (FlagConflictException e) {
-                Flag<?> existing = registry.get("mine-custom-ores");
-                if (existing instanceof StateFlag sf) {
-                    FLAG_MINE_CUSTOM_ORES = sf;
-                }
-            }
-
-            try {
-                StateFlag flag = new StateFlag("harvest-custom-crops", true);
-                registry.register(flag);
-                FLAG_HARVEST_CUSTOM_CROPS = flag;
-                logger.info("[WorldGuardHook] Registered custom flag: harvest-custom-crops");
-            } catch (FlagConflictException e) {
-                Flag<?> existing = registry.get("harvest-custom-crops");
-                if (existing instanceof StateFlag sf) {
-                    FLAG_HARVEST_CUSTOM_CROPS = sf;
-                }
-            }
-
             worldGuardAvailable = true;
+            FlagRegistry registry = WorldGuard.getInstance().getFlagRegistry();
+            FLAG_MINE_CUSTOM_ORES = registerOrFind(registry, "mine-custom-ores", logger);
+            FLAG_HARVEST_CUSTOM_CROPS = registerOrFind(registry, "harvest-custom-crops", logger);
         } catch (ClassNotFoundException e) {
             logger.warning("[WorldGuardHook] WorldGuard not present. Region protection bypassed.");
             worldGuardAvailable = false;
         } catch (Exception e) {
-            // PlugMan/hot-load can happen after WorldGuard locks its flag registry.
-            // Continue with standard BUILD/INTERACT checks; custom flags are unavailable
-            // until a full server restart registers them during onLoad.
-            logger.warning("[WorldGuardHook] Custom flags unavailable (usually loaded after WorldGuard registry lock): " + e.getMessage()
-                    + ". Standard WorldGuard BUILD/INTERACT checks remain enabled; restart the server to register custom flags.");
+            // WorldGuard is present, so query failures remain fail-closed. A PlugMan
+            // hot-load after the flag registry is frozen is expected and not fatal.
             worldGuardAvailable = true;
+            if (!registryWarningLogged) {
+                logger.warning("[WorldGuardHook] Custom flags could not be registered because WorldGuard's registry is locked. Standard BUILD/INTERACT protection remains active; restart the server to register custom flags.");
+                registryWarningLogged = true;
+            }
+        }
+    }
+
+    private static StateFlag registerOrFind(FlagRegistry registry, String name, Logger logger) {
+        Flag<?> existing = registry.get(name);
+        if (existing instanceof StateFlag stateFlag) return stateFlag;
+        if (existing != null) {
+            logger.warning("[WorldGuardHook] Flag '" + name + "' already exists with a different type; its custom check is disabled.");
+            return null;
+        }
+        try {
+            StateFlag flag = new StateFlag(name, true);
+            registry.register(flag);
+            logger.info("[WorldGuardHook] Registered custom flag: " + name);
+            return flag;
+        } catch (FlagConflictException e) {
+            Flag<?> conflict = registry.get(name);
+            return conflict instanceof StateFlag stateFlag ? stateFlag : null;
+        } catch (IllegalStateException e) {
+            if (!registryWarningLogged) {
+                logger.warning("[WorldGuardHook] Custom flags could not be registered because WorldGuard's registry is locked. Standard BUILD/INTERACT protection remains active; restart the server to register custom flags.");
+                registryWarningLogged = true;
+            }
+            return null;
         }
     }
 

@@ -1,9 +1,9 @@
 name: NexoCustomOresX
-version: '1.8.0'
+version: '1.9.0'
 main: com.rendra.nexocustomoresx.NexoCustomOresX
 api-version: '1.21'
 author: Rendra
-description: NexoCustomOresX v1.8 - Five themed 5000x5000 ore islands, 24-hour rotation/reset, GUI, and paced Paper pre-generation.
+description: NexoCustomOresX v1.9 - Five themed 5000x5000 ore worlds, 24-hour rotation/reset, English GUI, and paced Paper pre-generation.
 softdepend:
   - WorldGuard
   - WorldEdit
@@ -17,13 +17,11 @@ commands:
     description: Operator command suite with security, vault, five-world reset/rotation, pre-generation, and ore management
     aliases: [nc, nexoc, nexoadmin, nexuscustom]
   customores:
-    description: Interactive player web portal, ore encyclopedia, 24h custom worlds, stats, and in-game theme builder
+    description: Player profile, ore field guide, world gateway, and palette selector
     permission: nexocustomores.player.use
-    aliases: [oremenu, oreportal, ores]
   polyglot:
-    description: Creative language voice hub for 14 worldwide translations
+    description: Language selector for 14 translations
     permission: nexocustomores.player.polyglot
-    aliases: [voice, lingua]
 
 permissions:
   nexocustomores.player.*:
@@ -31,9 +29,7 @@ permissions:
     default: true
     children:
       nexocustomores.player.use: true
-      nexocustomores.player.menu: true
       nexocustomores.player.teleport: true
-      nexocustomores.player.stats: true
       nexocustomores.player.theme: true
       nexocustomores.player.polyglot: true
 
@@ -41,16 +37,8 @@ permissions:
     description: Allows using basic player /customores commands
     default: true
 
-  nexocustomores.player.menu:
-    description: Allows opening interactive web-style portal
-    default: true
-
   nexocustomores.player.teleport:
     description: Allows teleporting to active 24h rotating custom worlds
-    default: true
-
-  nexocustomores.player.stats:
-    description: Allows viewing personal mining statistics and vault snapshot
     default: true
 
   nexocustomores.player.theme:

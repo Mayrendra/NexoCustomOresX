@@ -98,19 +98,19 @@ public class CustomGUIListener implements Listener {
 
             if (targetWorld != null) {
                 if (!plugin.getWorldRotationManager().isWorldActive(targetWorld)) {
-                    player.sendMessage(Component.text("✘ Dunia '" + targetWorld + "' sedang terkunci dalam siklus rotasi 24 jam!", NamedTextColor.RED));
+                    player.sendMessage(Component.text("✘ World '" + targetWorld + "' is currently locked by the 24-hour rotation.", NamedTextColor.RED));
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
                     return;
                 }
                 World w = Bukkit.getWorld(targetWorld);
                 if (w == null) {
-                    player.sendMessage(Component.text("Dunia sedang disiapkan. Coba klik lagi beberapa saat.", NamedTextColor.YELLOW));
+                    player.sendMessage(Component.text("This world is still loading. Please try again shortly.", NamedTextColor.YELLOW));
                     return;
                 }
                 if (w != null) {
                     player.closeInventory();
                     player.teleport(w.getSpawnLocation());
-                    player.sendMessage(Component.text("✔ Berhasil terhubung ke custom world: " + targetWorld + " (World border 5000x5000 aktif)", NamedTextColor.GREEN));
+                    player.sendMessage(Component.text("✔ Teleported to " + targetWorld + ". The 5000 × 5000 world border is active.", NamedTextColor.GREEN));
                     player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.2f);
                 }
             }
@@ -177,11 +177,46 @@ public class CustomGUIListener implements Listener {
             return;
         }
 
+        if (menuKey.equals("rollback-targets")) {
+            if (!player.isOp() && !player.hasPermission("nexocustomores.admin")) {
+                player.closeInventory();
+                player.sendMessage(Component.text("✘ Access denied. Administrator permission is required.", NamedTextColor.RED));
+                return;
+            }
+            if (slot == plugin.getCustomUIManager().getMenuSlot("rollback-targets", "back", 45)) {
+                plugin.getCustomUIManager().openOperatorControlGUI(player);
+                return;
+            }
+            if (slot == plugin.getCustomUIManager().getMenuSlot("rollback-targets", "close", 49)) {
+                player.closeInventory();
+                return;
+            }
+            java.util.UUID targetId = holder.getTarget(slot);
+            if (targetId == null) return;
+            Player target = Bukkit.getPlayer(targetId);
+            if (target == null) {
+                player.sendMessage(Component.text("That player is no longer online.", NamedTextColor.RED));
+                plugin.getCustomUIManager().openRollbackTargetGUI(player);
+                return;
+            }
+            player.closeInventory();
+            player.sendMessage(Component.text("Restoring the latest inventory snapshot for " + target.getName() + "…", NamedTextColor.YELLOW));
+            plugin.getRollbackPreventionManager().restoreFromVaultAsync(target, success -> {
+                if (success) {
+                    player.sendMessage(Component.text("✔ Inventory snapshot restored for " + target.getName() + ".", NamedTextColor.GREEN));
+                    target.sendMessage(Component.text("✔ Your inventory was restored by an administrator.", NamedTextColor.GREEN));
+                } else {
+                    player.sendMessage(Component.text("✘ No valid vault snapshot is available for " + target.getName() + ".", NamedTextColor.RED));
+                }
+            });
+            return;
+        }
+
         // 5. OPERATOR CONTROL CENTER
         if (menuKey.equals("operator")) {
             if (!player.isOp() && !player.hasPermission("nexocustomores.admin")) {
                 player.closeInventory();
-                player.sendMessage(Component.text("✘ Akses ditolak. Memerlukan izin admin.", NamedTextColor.RED));
+                player.sendMessage(Component.text("✘ Access denied. Administrator permission is required.", NamedTextColor.RED));
                 return;
             }
 
@@ -195,24 +230,23 @@ public class CustomGUIListener implements Listener {
             } else if (slot == plugin.getCustomUIManager().getMenuSlot("operator", "cycle", 15)) {
                 // Cycle
                 plugin.getWorldRotationManager().rotateWorlds(true);
-                player.sendMessage(Component.text("✔ Siklus 24h World Rotation berhasil dieksekusi secara instan!", NamedTextColor.GREEN));
+                player.sendMessage(Component.text("✔ The 24-hour world rotation has started.", NamedTextColor.GREEN));
                 player.closeInventory();
             } else if (slot == plugin.getCustomUIManager().getMenuSlot("operator", "rollback", 29)) {
-                // Rollback
-                player.sendMessage(Component.text("Gunakan: /nexocustom rollback <player> untuk memulihkan inventori.", NamedTextColor.YELLOW));
-                player.closeInventory();
+                plugin.getCustomUIManager().openRollbackTargetGUI(player);
             } else if (slot == plugin.getCustomUIManager().getMenuSlot("operator", "ores_reload", 31)) {
                 // Ores reload
                 plugin.getOreConfigManager().loadOres();
-                player.sendMessage(Component.text("✔ Konfigurasi master ores.yml berhasil dimuat ulang!", NamedTextColor.GREEN));
+                player.sendMessage(Component.text("✔ ores.yml has been reloaded.", NamedTextColor.GREEN));
                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.7f, 1.2f);
             } else if (slot == plugin.getCustomUIManager().getMenuSlot("operator", "theme", 33)) {
-                // Theme
-                plugin.getCustomUIManager().openThemeSelectorGUI(player);
+                String themeId = plugin.getDesignSystemManager().getPlayerTheme(player).id();
+                plugin.getDesignSystemManager().setServerDefaultTheme(themeId);
+                player.sendMessage(Component.text("✔ Server default palette set to " + themeId + ".", NamedTextColor.GREEN));
             } else if (slot == plugin.getCustomUIManager().getMenuSlot("operator", "reload", 45)) {
                 // Reload all
                 plugin.reloadAllConfigurations();
-                player.sendMessage(Component.text("✔ NexoCustomOresX v1.8 reloaded successfully!", NamedTextColor.GREEN));
+                player.sendMessage(Component.text("✔ NexoCustomOresX v1.9 configuration reloaded.", NamedTextColor.GREEN));
                 player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.5f);
             } else if (slot == plugin.getCustomUIManager().getMenuSlot("operator", "close", 49)) {
                 player.closeInventory();

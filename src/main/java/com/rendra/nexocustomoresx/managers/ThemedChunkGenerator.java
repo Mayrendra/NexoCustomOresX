@@ -100,11 +100,12 @@ public final class ThemedChunkGenerator extends ChunkGenerator {
     }
 
     private int terrainHeight(int x, int z) {
-        double broad = noise2(x, z, 0.0028, 91) * theme.broadAmplitude;
-        double detail = noise2(x, z, 0.009, 173) * theme.detailAmplitude;
-        double micro = noise2(x, z, 0.026, 619) * 4.0;
-        double ridgeValue = 1.0 - Math.abs(noise2(x, z, 0.0055, 421));
-        double ridge = ridgeValue * ridgeValue * theme.ridgeAmplitude;
+        // Use broad, overlapping noise bands instead of a squared ridge signal.
+        // The old ridge term added regular concentric-looking terraces to long slopes.
+        double broad = noise2(x, z, 0.0018, 91) * theme.broadAmplitude;
+        double detail = noise2(x, z, 0.0055, 173) * theme.detailAmplitude;
+        double micro = noise2(x, z, 0.014, 619) * 2.0;
+        double ridge = noise2(x, z, 0.0032, 421) * theme.ridgeAmplitude;
         double naturalHeight = theme.baseHeight + broad + detail + micro + ridge;
         double edgeDistance = halfBorder - Math.max(Math.abs(x), Math.abs(z));
         double coastal = smoothStep(Math.max(0.0, Math.min(1.0, edgeDistance / (double) coastWidth)));
@@ -226,11 +227,11 @@ public final class ThemedChunkGenerator extends ChunkGenerator {
     private double smoothStep(double t) { return t * t * (3.0 - 2.0 * t); }
 
     private enum Theme {
-        AURIUM(Biome.WINDSWEPT_HILLS, 118, 16, 11, 12),
-        FROSTITE(Biome.FROZEN_PEAKS, 112, 22, 12, 18),
-        MOONSTONE(Biome.DRIPSTONE_CAVES, 96, 15, 10, 12),
-        SUNSTONE(Biome.BADLANDS, 91, 12, 8, 8),
-        VOIDITE(Biome.DEEP_DARK, 83, 18, 10, 16);
+        AURIUM(Biome.WINDSWEPT_HILLS, 118, 18, 9, 9),
+        FROSTITE(Biome.FROZEN_PEAKS, 112, 24, 9, 12),
+        MOONSTONE(Biome.DRIPSTONE_CAVES, 96, 16, 8, 8),
+        SUNSTONE(Biome.BADLANDS, 91, 13, 7, 6),
+        VOIDITE(Biome.DEEP_DARK, 83, 19, 8, 10);
         final Biome biome; final int baseHeight; final int broadAmplitude, detailAmplitude, ridgeAmplitude;
         Theme(Biome biome,int baseHeight,int broadAmplitude,int detailAmplitude,int ridgeAmplitude) {
             this.biome=biome;this.baseHeight=baseHeight;this.broadAmplitude=broadAmplitude;this.detailAmplitude=detailAmplitude;this.ridgeAmplitude=ridgeAmplitude;

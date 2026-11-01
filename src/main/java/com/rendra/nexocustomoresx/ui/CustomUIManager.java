@@ -27,9 +27,11 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Comparator;
+import java.util.UUID;
 
 /**
- * In-game GUI system with configurable menus and Nexo item icons for NexoCustomOresX v1.8.
+ * In-game GUI system with configurable menus and Nexo item icons for NexoCustomOresX v1.9.
  * Replaces Book UI with an RPG Profile & Dashboard GUI styled directly from player profile reference.
  */
 public class CustomUIManager {
@@ -37,12 +39,12 @@ public class CustomUIManager {
     private final NexoCustomOresX plugin;
     private FileConfiguration guiConfig;
     private FileConfiguration menusConfig;
-    public static final String DASHBOARD_TITLE = "Your Profile [!]";
-    public static final String ENCYCLOPEDIA_TITLE = "◈ NexoCustomOresX ◈ Ores Encyclopedia";
-    public static final String WORLDS_TITLE = "◈ NexoCustomOresX ◈ 24H Worlds Gateway";
-    public static final String THEMES_TITLE = "◈ NexoCustomOresX ◈ In-Game Design Studio";
-    public static final String LANG_TITLE = "◈ NexoCustomOresX ◈ Polyglot Voice Hub";
-    public static final String OP_TITLE = "◈ NexoCustomOresX ◈ Operator Center";
+    public static final String DASHBOARD_TITLE = "Ore Profile";
+    public static final String ENCYCLOPEDIA_TITLE = "Ore Field Guide";
+    public static final String WORLDS_TITLE = "World Gateway";
+    public static final String THEMES_TITLE = "Palette Studio";
+    public static final String LANG_TITLE = "Languages";
+    public static final String OP_TITLE = "Operator Center";
 
     public CustomUIManager(NexoCustomOresX plugin) {
         this.plugin = plugin;
@@ -348,19 +350,19 @@ public class CustomUIManager {
         String curLang = plugin.getPlayerLanguage(player.getUniqueId());
 
         inv.setItem(getMenuSlot("languages", "en_US", 10), createLangItem("en_US", "🇬🇧 English", curLang));
-        inv.setItem(getMenuSlot("languages", "id_ID", 11), createLangItem("id_ID", "🇮🇩 Indonesia", curLang));
-        inv.setItem(getMenuSlot("languages", "zh_CN", 12), createLangItem("zh_CN", "🇨🇳 中文 (Chinese)", curLang));
-        inv.setItem(getMenuSlot("languages", "es_ES", 13), createLangItem("es_ES", "🇪🇸 Español", curLang));
-        inv.setItem(getMenuSlot("languages", "ru_RU", 14), createLangItem("ru_RU", "🇷🇺 Русский", curLang));
-        inv.setItem(getMenuSlot("languages", "ja_JP", 15), createLangItem("ja_JP", "🇯🇵 日本語 (Japanese)", curLang));
-        inv.setItem(getMenuSlot("languages", "de_DE", 16), createLangItem("de_DE", "🇩🇪 Deutsch", curLang));
-        inv.setItem(getMenuSlot("languages", "fr_FR", 19), createLangItem("fr_FR", "🇫🇷 Français", curLang));
-        inv.setItem(getMenuSlot("languages", "pt_BR", 20), createLangItem("pt_BR", "🇧🇷 Português", curLang));
-        inv.setItem(getMenuSlot("languages", "ko_KR", 21), createLangItem("ko_KR", "🇰🇷 한국어 (Korean)", curLang));
-        inv.setItem(getMenuSlot("languages", "vi_VN", 22), createLangItem("vi_VN", "🇻🇳 Tiếng Việt", curLang));
-        inv.setItem(getMenuSlot("languages", "th_TH", 23), createLangItem("th_TH", "🇹🇭 ไทย (Thai)", curLang));
-        inv.setItem(getMenuSlot("languages", "ar_SA", 24), createLangItem("ar_SA", "🇸🇦 العربية (Arabic)", curLang));
-        inv.setItem(getMenuSlot("languages", "tr_TR", 25), createLangItem("tr_TR", "🇹🇷 Türkçe", curLang));
+        inv.setItem(getMenuSlot("languages", "id_ID", 11), createLangItem("id_ID", "🇮🇩 Indonesian", curLang));
+        inv.setItem(getMenuSlot("languages", "zh_CN", 12), createLangItem("zh_CN", "🇨🇳 Chinese", curLang));
+        inv.setItem(getMenuSlot("languages", "es_ES", 13), createLangItem("es_ES", "🇪🇸 Spanish", curLang));
+        inv.setItem(getMenuSlot("languages", "ru_RU", 14), createLangItem("ru_RU", "🇷🇺 Russian", curLang));
+        inv.setItem(getMenuSlot("languages", "ja_JP", 15), createLangItem("ja_JP", "🇯🇵 Japanese", curLang));
+        inv.setItem(getMenuSlot("languages", "de_DE", 16), createLangItem("de_DE", "🇩🇪 German", curLang));
+        inv.setItem(getMenuSlot("languages", "fr_FR", 19), createLangItem("fr_FR", "🇫🇷 French", curLang));
+        inv.setItem(getMenuSlot("languages", "pt_BR", 20), createLangItem("pt_BR", "🇧🇷 Portuguese", curLang));
+        inv.setItem(getMenuSlot("languages", "ko_KR", 21), createLangItem("ko_KR", "🇰🇷 Korean", curLang));
+        inv.setItem(getMenuSlot("languages", "vi_VN", 22), createLangItem("vi_VN", "🇻🇳 Vietnamese", curLang));
+        inv.setItem(getMenuSlot("languages", "th_TH", 23), createLangItem("th_TH", "🇹🇭 Thai", curLang));
+        inv.setItem(getMenuSlot("languages", "ar_SA", 24), createLangItem("ar_SA", "🇸🇦 Arabic", curLang));
+        inv.setItem(getMenuSlot("languages", "tr_TR", 25), createLangItem("tr_TR", "🇹🇷 Turkish", curLang));
 
         inv.setItem(getMenuSlot("languages", "back", 45), configuredItem("back", Material.ARROW, "<#71DACE><bold>BACK TO PROFILE</bold></#71DACE>"));
         inv.setItem(getMenuSlot("languages", "close", 49), configuredItem("close", Material.BARRIER, "<#E77F70><bold>CLOSE</bold></#E77F70>"));
@@ -392,51 +394,89 @@ public class CustomUIManager {
 
         // 1. Cybersecurity Scan
         inv.setItem(getMenuSlot("operator", "antivirus", 11), configuredItem("antivirus", Material.SHIELD, "<#62D5CB><bold>INTEGRITY AUDIT</bold></#62D5CB>",
-                "<gray>Memindai backdoor, force-OP injectors, dan stabilitas JVM threads.</gray>",
-                "<yellow>Perintah:</yellow> /nexocustom antivirus"));
+                "<gray>Audit plugin files, suspicious threads, and JVM health.</gray>",
+                "<yellow>Command:</yellow> /nexocustom antivirus"));
 
         // 2. Spatial Chunk Scan
         inv.setItem(getMenuSlot("operator", "scan", 13), configuredItem("scan", Material.ENDER_EYE, "<#6BCED8><bold>CHUNK SCAN</bold></#6BCED8>",
-                "<gray>Memindai anomali duplikasi ore di sekitar chunk pemain.</gray>",
-                "<yellow>Perintah:</yellow> /nexocustom scan 3"));
+                "<gray>Scan nearby loaded chunks for duplicate custom ores.</gray>",
+                "<yellow>Command:</yellow> /nexocustom scan 3"));
 
         // 3. Force 24h Rotation
         inv.setItem(getMenuSlot("operator", "cycle", 15), configuredItem("cycle", Material.CLOCK, "<#9ADBB8><bold>ROTATE WORLD GATE</bold></#9ADBB8>",
-                "<gray>Memaksa rotasi 3 dunia custom secara langsung sekarang juga.</gray>",
-                "<yellow>Perintah:</yellow> /nexocustom cycle"));
+                "<gray>Start the 24-hour world rotation immediately.</gray>",
+                "<yellow>Command:</yellow> /nexocustom cycle"));
 
         // 4. Vault Rollback
         inv.setItem(getMenuSlot("operator", "rollback", 29), configuredItem("rollback", Material.CHEST, "<#DEB267><bold>PLAYER VAULT</bold></#DEB267>",
-                "<gray>Pulihkan inventori pemain crash dari database vault.</gray>",
-                "<yellow>Perintah:</yellow> /nexocustom rollback <player>"));
+                "<gray>Choose an online player to restore a saved inventory.</gray>",
+                "<yellow>Click to choose a player</yellow>"));
 
         // 5. Reload ores.yml
         inv.setItem(getMenuSlot("operator", "ores_reload", 31), configuredItem("reload", Material.ANVIL, "<#C6A7D9><bold>RELOAD ORE DATA</bold></#C6A7D9>",
-                "<gray>Muat ulang pengaturan ketinggian Y, tool tier, dan XP ore.</gray>",
-                "<yellow>Perintah:</yellow> /nexocustom ores reload"));
+                "<gray>Reload ore heights, tool tiers, and drop settings.</gray>",
+                "<yellow>Command:</yellow> /nexocustom ores reload"));
 
         // 6. Global Server Theme
         inv.setItem(getMenuSlot("operator", "theme", 33), configuredItem("theme", Material.NETHER_STAR, "<#D7BB7B><bold>SERVER PALETTE</bold></#D7BB7B>",
-                "<gray>Atur tema visual default server untuk pemain baru.</gray>",
-                "<yellow>Perintah:</yellow> /nexocustom theme"));
+                "<gray>Set your current palette as the server default.</gray>",
+                "<yellow>Click to apply your active palette</yellow>"));
 
         // Bottom Controls
         inv.setItem(getMenuSlot("operator", "reload", 45), configuredItem("reload", Material.REDSTONE_BLOCK, "<#E0A261><bold>RELOAD PLUGIN CONFIG</bold></#E0A261>",
-                "<gray>Muat ulang plugin.yml, ores.yml, design_tokens.yml, dan locales.</gray>"));
+                "<gray>Reload plugin configuration, ore data, themes, and translations.</gray>"));
         inv.setItem(getMenuSlot("operator", "close", 49), configuredItem("close", Material.BARRIER, "<#E77F70><bold>CLOSE</bold></#E77F70>"));
 
         player.openInventory(inv);
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.6f, 1.2f);
     }
 
+    public void openRollbackTargetGUI(Player admin) {
+        Inventory inv = createMenu("rollback-targets", "rollback_targets",
+                "<gradient:#4DCFC7:#D9A05D><bold>Inventory Recovery</bold></gradient>");
+        fillPixelCanvas(inv);
+        CustomMenuHolder holder = (CustomMenuHolder) inv.getHolder();
+        List<? extends Player> online = Bukkit.getOnlinePlayers().stream()
+                .filter(target -> !target.getUniqueId().equals(admin.getUniqueId()))
+                .sorted(Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25,
+                28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
+        int count = Math.min(online.size(), slots.length);
+        for (int i = 0; i < count; i++) {
+            Player target = online.get(i);
+            ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+            SkullMeta meta = (SkullMeta) head.getItemMeta();
+            if (meta != null) {
+                meta.setOwningPlayer(target);
+                meta.displayName(MiniMessage.miniMessage().deserialize("<gold><bold>" + target.getName() + "</bold></gold>"));
+                meta.lore(List.of(MiniMessage.miniMessage().deserialize("<gray>Click to restore the latest vault snapshot.</gray>")));
+                head.setItemMeta(meta);
+            }
+            inv.setItem(slots[i], head);
+            holder.bindTarget(slots[i], target.getUniqueId());
+        }
+        if (online.isEmpty()) {
+            inv.setItem(22, configuredItem("rollback", Material.CHEST, "<gold><bold>No players online</bold></gold>",
+                    "<gray>Use the command when a player is online.</gray>"));
+        } else if (online.size() > slots.length) {
+            inv.setItem(4, configuredItem("profile", Material.PLAYER_HEAD, "<aqua><bold>Online players</bold></aqua>",
+                    "<gray>Showing the first " + slots.length + " players.</gray>",
+                    "<gray>Use /nexocustom rollback <player> for others.</gray>"));
+        }
+        inv.setItem(getMenuSlot("rollback-targets", "back", 45), configuredItem("back", Material.ARROW, "<#71DACE><bold>BACK</bold></#71DACE>"));
+        inv.setItem(getMenuSlot("rollback-targets", "close", 49), configuredItem("close", Material.BARRIER, "<#E77F70><bold>CLOSE</bold></#E77F70>"));
+        admin.openInventory(inv);
+    }
+
     private ItemStack createOreInfoItem(String iconKey, Material mat, String name, String yLevel, String usedFor, String tool, String mmoWeapon, String mmoGem, String drops) {
         ItemStack item = configuredItem(iconKey, mat, name,
-                "<gray>Ada di mana:</gray> <yellow>" + yLevel + "</yellow>",
-                "<gray>Dipakai untuk:</gray> <gold>" + usedFor + "</gold>",
+                "<gray>Found at:</gray> <yellow>" + yLevel + "</yellow>",
+                "<gray>Used for:</gray> <gold>" + usedFor + "</gold>",
                 "<gray>Required Tool:</gray> <aqua>" + tool + "</aqua>",
                 "<gray>MMOItems Weapon:</gray> <light_purple>" + mmoWeapon + "</light_purple>",
                 "<gray>Gemstone Type:</gray> <green>" + mmoGem + "</green>",
-                "<gray>Drops / Bahan:</gray> <white>" + drops + "</white>");
+                "<gray>Drops / Materials:</gray> <white>" + drops + "</white>");
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             item.setItemMeta(meta);

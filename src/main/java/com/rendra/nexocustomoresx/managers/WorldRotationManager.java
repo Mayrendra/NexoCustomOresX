@@ -262,12 +262,25 @@ public class WorldRotationManager {
             completion.accept(false);
             return;
         }
-        if (plugin.getWorldPregenManager() != null && plugin.getWorldPregenManager().isGeneratingWorld(known.name())) {
-            plugin.getWorldPregenManager().cancel();
-            plugin.getLogger().warning("[WorldReset] Cancelled the queued pre-generation run before resetting " + known.name() + ".");
+        WorldPregenManager pregen = plugin.getWorldPregenManager();
+        if (pregen != null && pregen.isGeneratingWorld(known.name())) {
+            plugin.getLogger().info("[WorldReset] Waiting for the in-flight chunk request before resetting " + known.name() + ".");
+            pregen.stopAndWait().whenComplete((unused, error) -> {
+                if (!plugin.isEnabled()) {
+                    resetsInProgress.remove(known.name());
+                    return;
+                }
+                Bukkit.getScheduler().runTask(plugin, () -> resetWorldAfterPregen(known, reopenIfActive, completion));
+            });
+            return;
         }
+        resetWorldAfterPregen(known, reopenIfActive, completion);
+    }
+
+    private void resetWorldAfterPregen(CustomWorldInfo known, boolean reopenIfActive, Consumer<Boolean> completion) {
         if (plugin.getWorldPregenManager() != null) plugin.getWorldPregenManager().clearProgress(known.name());
         World world = Bukkit.getWorld(known.name());
+        Path worldFolder = world == null ? resolveWorldFolder(known.name()) : world.getWorldFolder().toPath();
         if (world != null) {
             Location safe = getSafeSpawn();
             for (Player player : new ArrayList<>(world.getPlayers())) player.teleport(safe);
@@ -279,8 +292,9 @@ public class WorldRotationManager {
         }
 
         Path container = Bukkit.getWorldContainer().toPath().toAbsolutePath().normalize();
-        Path target = container.resolve(known.name()).normalize();
-        if (!target.getParent().equals(container) || !target.getFileName().toString().equals(known.name())) {
+        Path target = worldFolder.toAbsolutePath().normalize();
+        if (!isAllowedWorldFolder(target, container, known.name()) || Files.isSymbolicLink(target)) {
+            plugin.getLogger().severe("[WorldReset] Refusing to reset " + known.name() + ": its resolved world folder is outside the expected server world paths.");
             resetsInProgress.remove(known.name());
             completion.accept(false);
             return;
@@ -289,7 +303,7 @@ public class WorldRotationManager {
         Path backupRoot = container.resolve(".nexocustomoresx-reset-backups");
         Path backup = backupRoot.resolve(known.name() + "-" + Instant.now().toEpochMilli());
         Path retired = container.resolve(".nexocustomoresx-resetting-" + known.name() + "-" + Instant.now().toEpochMilli());
-        CompletableFuture.runAsync(() -> {
+        Runnable resetOnDisk = () -> CompletableFuture.runAsync(() -> {
             try {
                 if (!Files.exists(target)) return;
                 if (keepBackup) {
@@ -338,6 +352,33 @@ public class WorldRotationManager {
             completion.accept(true);
             });
         });
+        // Paper persists chunks asynchronously. Give its region-file queue time to
+        // drain after unload before moving/deleting this world's directory.
+        Bukkit.getScheduler().runTaskLater(plugin, resetOnDisk, 100L);
+    }
+
+    /**
+     * Paper stores Bukkit-created secondary worlds under the primary world's
+     * dimensions/minecraft directory. Older servers use a direct child of the
+     * world container. Resolve the actual existing location before reset.
+     */
+    private Path resolveWorldFolder(String worldName) {
+        Path container = Bukkit.getWorldContainer().toPath().toAbsolutePath().normalize();
+        Path legacy = container.resolve(worldName).normalize();
+        Path primary = Bukkit.getWorlds().stream().findFirst()
+                .map(w -> w.getWorldFolder().toPath().toAbsolutePath().normalize()).orElse(container.resolve("world"));
+        Path dimension = primary.resolve("dimensions").resolve("minecraft").resolve(worldName).normalize();
+        if (Files.exists(dimension)) return dimension;
+        if (Files.exists(legacy)) return legacy;
+        return dimension;
+    }
+
+    private boolean isAllowedWorldFolder(Path target, Path container, String worldName) {
+        if (!target.getFileName().toString().equals(worldName)) return false;
+        if (target.getParent().equals(container)) return true;
+        Path primary = Bukkit.getWorlds().stream().findFirst()
+                .map(w -> w.getWorldFolder().toPath().toAbsolutePath().normalize()).orElse(container.resolve("world"));
+        return target.getParent().equals(primary.resolve("dimensions").resolve("minecraft"));
     }
 
     /** Reset all five worlds one at a time to limit simultaneous disk I/O. */

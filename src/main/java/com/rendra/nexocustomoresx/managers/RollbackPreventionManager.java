@@ -15,6 +15,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -147,6 +148,49 @@ public class RollbackPreventionManager {
             plugin.getLogger().severe("[RollbackPrevention] Restore error for " + player.getName() + ": " + e.getMessage());
         }
         return false;
+    }
+
+    /** Read and decode a vault snapshot asynchronously; apply inventory changes on the server thread. */
+    public void restoreFromVaultAsync(Player player, Consumer<Boolean> completion) {
+        if (player == null) {
+            completion.accept(false);
+            return;
+        }
+        UUID playerId = player.getUniqueId();
+        String playerName = player.getName();
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+            ItemStack[] contents = null;
+            ItemStack[] armor = null;
+            try {
+                Connection conn = plugin.getDatabaseManager().getConnection();
+                if (conn != null) {
+                    try (PreparedStatement ps = conn.prepareStatement(
+                            "SELECT inventory_data, armor_data FROM nexocustomoresx_inventory_vault WHERE uuid = ?")) {
+                        ps.setString(1, playerId.toString());
+                        try (ResultSet rs = ps.executeQuery()) {
+                            if (rs.next()) {
+                                contents = itemStackArrayFromBase64(rs.getString("inventory_data"));
+                                armor = itemStackArrayFromBase64(rs.getString("armor_data"));
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                plugin.getLogger().severe("[RollbackPrevention] Restore error for " + playerName + ": " + e.getMessage());
+            }
+            ItemStack[] restoredContents = contents;
+            ItemStack[] restoredArmor = armor;
+            if (!plugin.isEnabled()) return;
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                boolean success = restoredContents != null && restoredArmor != null && player.isOnline()
+                        && player.getUniqueId().equals(playerId);
+                if (success) {
+                    player.getInventory().setContents(restoredContents);
+                    player.getInventory().setArmorContents(restoredArmor);
+                }
+                completion.accept(success);
+            });
+        });
     }
 
     public static String itemStackArrayToBase64(ItemStack[] items) throws IllegalStateException {
