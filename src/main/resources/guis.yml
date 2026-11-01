@@ -1,11 +1,13 @@
 # UI appearance and Nexo icon mapping. Icons fall back to their vanilla materials if Nexo is absent.
 titles:
-  dashboard: '<gradient:#50E6D2:#93F4D0><bold>Your Profile [!]</bold></gradient>'
+  # Keep chest titles compact so the custom resource-pack frame never clips them.
+  dashboard: '<gradient:#50E6D2:#93F4D0><bold>Ore Profile</bold></gradient>'
   encyclopedia: '<gradient:#42D9CB:#E2C078><bold>Ore Field Guide</bold></gradient>'
-  worlds: '<gradient:#33D9D1:#6DB8E5><bold>Ore World Gateway</bold></gradient>'
+  worlds: '<gradient:#33D9D1:#6DB8E5><bold>World Gateway</bold></gradient>'
   themes: '<gradient:#57D8C9:#D9B46A><bold>Palette Studio</bold></gradient>'
-  language: '<gradient:#48CFC6:#A5E0D6><bold>Language Selector</bold></gradient>'
-  operator: '<gradient:#4DCFC7:#D9A05D><bold>Ore Operator Center</bold></gradient>'
+  language: '<gradient:#48CFC6:#A5E0D6><bold>Languages</bold></gradient>'
+  operator: '<gradient:#4DCFC7:#D9A05D><bold>Operator Center</bold></gradient>'
+  rollback_targets: '<gradient:#4DCFC7:#D9A05D><bold>Inventory Recovery</bold></gradient>'
 
 palette:
   primary: '#45D6C5'

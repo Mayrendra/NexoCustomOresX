@@ -8,9 +8,14 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 /** Throttled Paper async chunk pre-generation for the five finite ore islands. */
@@ -29,8 +34,10 @@ public final class WorldPregenManager {
     private long completed;
     private long sinceSave;
     private boolean inFlight;
+    private volatile CompletableFuture<?> inFlightFuture;
     private int generation;
     private int consecutiveFailures;
+    private final Set<String> writableWorlds = new HashSet<>();
 
     public WorldPregenManager(NexoCustomOresX plugin, WorldRotationManager worlds) {
         this.plugin = plugin;
@@ -80,13 +87,20 @@ public final class WorldPregenManager {
             currentWorld = null;
             return;
         }
+        if (!writableWorlds.contains(currentWorld) && !verifyWorldStorage(world)) {
+            cancel();
+            return;
+        }
 
         final int requestedX = cursorX;
         final int requestedZ = cursorZ;
         final String requestedWorld = currentWorld;
         final int runId = generation;
         inFlight = true;
-        world.getChunkAtAsync(requestedX, requestedZ, true).whenComplete((chunk, error) -> {
+        CompletableFuture<org.bukkit.Chunk> request = world.getChunkAtAsync(requestedX, requestedZ, true);
+        inFlightFuture = request;
+        request.whenComplete((chunk, error) -> {
+            if (inFlightFuture == request) inFlightFuture = null;
             if (!plugin.isEnabled()) return;
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (runId != generation) return;
@@ -114,6 +128,26 @@ public final class WorldPregenManager {
                 }
             });
         });
+    }
+
+    /** Stop before chunk requests if Paper cannot write the same entity-region folder it will use. */
+    private boolean verifyWorldStorage(World world) {
+        Path entityFolder = world.getWorldFolder().toPath().resolve("entities");
+        Path probe = null;
+        try {
+            Files.createDirectories(entityFolder);
+            probe = Files.createTempFile(entityFolder, ".nexocustomoresx-write-check-", ".tmp");
+            Files.deleteIfExists(probe);
+            writableWorlds.add(world.getName());
+            return true;
+        } catch (IOException | SecurityException error) {
+            if (probe != null) {
+                try { Files.deleteIfExists(probe); } catch (IOException ignored) { }
+            }
+            plugin.getLogger().severe("[WorldGen] Cannot write to " + entityFolder.toAbsolutePath()
+                    + ". Pre-generation stopped to prevent repeated chunk I/O errors. Check server-user ownership, directory permissions, and whether another server process holds the world.");
+            return false;
+        }
     }
 
     private void finishWorld() {
@@ -182,6 +216,14 @@ public final class WorldPregenManager {
         queue.clear();
         if (currentWorld != null) saveCursor(currentWorld);
         currentWorld = null;
+    }
+
+    /** Stop scheduling chunks and complete only after the current Paper chunk request settles. */
+    public CompletableFuture<Void> stopAndWait() {
+        CompletableFuture<?> pending = inFlightFuture;
+        cancel();
+        return pending == null ? CompletableFuture.completedFuture(null)
+                : pending.handle((chunk, error) -> null);
     }
 
     public boolean isRunning() { return task != null; }

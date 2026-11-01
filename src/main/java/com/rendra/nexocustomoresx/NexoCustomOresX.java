@@ -156,7 +156,7 @@ public class NexoCustomOresX extends JavaPlugin {
             }
         }.runTaskTimer(this, 600L, 600L);
 
-        getLogger().info("✔ NexoCustomOresX v1.8.0 initialized. World startup is deferred while Nexo registers custom items.");
+        getLogger().info("✔ NexoCustomOresX v1.9.0 initialized. World startup is deferred while Nexo registers custom items.");
     }
 
     private void initializeWorldsWhenNexoIsReady() {
@@ -202,7 +202,7 @@ public class NexoCustomOresX extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        getLogger().info("Shutting down NexoCustomOresX v1.8.0. Persisting online player snapshots...");
+        getLogger().info("Shutting down NexoCustomOresX v1.9.0. Persisting online player snapshots...");
 
         // Synchronously save player snapshots on disable (Prevents IllegalPluginAccessException)
         if (rollbackPreventionManager != null) {
@@ -223,7 +223,7 @@ public class NexoCustomOresX extends JavaPlugin {
     private void printStartupBanner() {
         var console = getServer().getConsoleSender();
         MiniMessage mm = MiniMessage.miniMessage();
-        console.sendMessage(mm.deserialize("<gradient:#46D8C9:#E3AA5B><bold>✦ NexoCustomOresX v1.8.0 ✦</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<gradient:#46D8C9:#E3AA5B><bold>✦ NexoCustomOresX v1.9.0 ✦</bold></gradient>"));
         console.sendMessage(mm.deserialize("<aqua>Author: <gold>By Rendra</gold> <dark_gray>|</dark_gray> Custom Ores • Worlds • GUI</aqua>"));
         console.sendMessage(mm.deserialize("<dark_aqua>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</dark_aqua>"));
     }
@@ -241,10 +241,29 @@ public class NexoCustomOresX extends JavaPlugin {
                     ? YamlConfiguration.loadConfiguration(file)
                     : new YamlConfiguration();
             mergeMissingDefaults(defaults, existing);
+            if ("guis.yml".equals(resourcePath)) {
+                migrateLegacyGuiTitles(defaults, existing);
+            }
             existing.save(file);
         } catch (Exception e) {
             getLogger().severe("Failed to merge defaults into " + resourcePath + ": " + e.getMessage());
         }
+    }
+
+    /** Update only the shipped v1.8 long titles; preserve titles customized by server owners. */
+    private void migrateLegacyGuiTitles(FileConfiguration defaults, FileConfiguration existing) {
+        Map<String, String> legacy = Map.of(
+                "titles.dashboard", "<gradient:#50E6D2:#93F4D0><bold>Your Profile [!]</bold></gradient>",
+                "titles.encyclopedia", "<gradient:#42D9CB:#E2C078><bold>Ore Field Guide</bold></gradient>",
+                "titles.worlds", "<gradient:#33D9D1:#6DB8E5><bold>Ore World Gateway</bold></gradient>",
+                "titles.themes", "<gradient:#57D8C9:#D9B46A><bold>Palette Studio</bold></gradient>",
+                "titles.language", "<gradient:#48CFC6:#A5E0D6><bold>Language Selector</bold></gradient>",
+                "titles.operator", "<gradient:#4DCFC7:#D9A05D><bold>Ore Operator Center</bold></gradient>");
+        legacy.forEach((path, oldTitle) -> {
+            if (oldTitle.equals(existing.getString(path))) {
+                existing.set(path, defaults.getString(path));
+            }
+        });
     }
 
     private void mergeMissingDefaults(org.bukkit.configuration.ConfigurationSection defaults,

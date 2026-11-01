@@ -99,13 +99,15 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(Component.text("Player not found online.", NamedTextColor.RED));
                     return true;
                 }
-                boolean success = plugin.getRollbackPreventionManager().restoreFromVault(target);
-                if (success) {
-                    sender.sendMessage(Component.text("✔ Restored inventory snapshot from anti-rollback database vault for " + target.getName(), NamedTextColor.GREEN));
-                    target.sendMessage(Component.text("✔ Your inventory has been restored by a server administrator.", NamedTextColor.GREEN));
-                } else {
-                    sender.sendMessage(Component.text("✘ No vault record available for " + target.getName(), NamedTextColor.RED));
-                }
+                sender.sendMessage(Component.text("Restoring the latest inventory snapshot for " + target.getName() + "…", NamedTextColor.YELLOW));
+                plugin.getRollbackPreventionManager().restoreFromVaultAsync(target, success -> {
+                    if (success) {
+                        sender.sendMessage(Component.text("✔ Restored an inventory snapshot for " + target.getName() + ".", NamedTextColor.GREEN));
+                        target.sendMessage(Component.text("✔ Your inventory has been restored by a server administrator.", NamedTextColor.GREEN));
+                    } else {
+                        sender.sendMessage(Component.text("✘ No valid vault snapshot is available for " + target.getName() + ".", NamedTextColor.RED));
+                    }
+                });
                 return true;
             }
 
@@ -367,7 +369,8 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                     }
                 } else if (themeSub.equals("setserver") && args.length >= 3) {
                     String targetTheme = args[2].toUpperCase(Locale.ROOT);
-                    if (plugin.getDesignSystemManager().getTheme(targetTheme).id().equalsIgnoreCase(targetTheme)) {
+                    DesignSystemManager.ThemeToken theme = plugin.getDesignSystemManager().getTheme(targetTheme);
+                    if (theme != null) {
                         plugin.getDesignSystemManager().setServerDefaultTheme(targetTheme);
                     } else {
                         sender.sendMessage(Component.text("Unknown theme: " + targetTheme, NamedTextColor.RED));
@@ -421,7 +424,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
 
             case "reload" -> {
                 plugin.reloadAllConfigurations();
-                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.8.0 reloaded successfully! (Configs, ores.yml, menus, design tokens, locales)", NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("✔ NexoCustomOresX v1.9.0 reloaded successfully! (Configs, ores.yml, menus, design tokens, locales)", NamedTextColor.GREEN));
                 return true;
             }
 
