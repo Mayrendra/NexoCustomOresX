@@ -1,64 +1,58 @@
-# NexoCustomOresX 2.1.2
+# NexoCustomOresX — Fase 10: pre-generated worlds (Paper 26.3)
 
-Paper 26.3 / Java 25 plugin for five themed mining dimensions with Nexo custom ore blocks, a player profile, English-first menus, a 24-hour 3-of-5 rotation, and operator tools. Nexo 1.29.1 is recommended. MMOItems, WorldGuard, Geyser/Floodgate and Multiverse-Core are optional integrations.
+This delivery contains five fresh themed worlds generated with Paper 26.3, Nexo 1.29.1, and NexoCustomOresX 2.1.3. Full Chunky tasks completed for each world at a 7,000-block square footprint centered at 0,0. The playable world border is 5,000 x 5,000.
 
-## Install
+## Included files
 
-1. Keep a full server backup and stop Paper cleanly.
-2. Copy `NexoCustomOresX-2.1.2.jar` into `plugins/`. Keep the previous `NexoCustomOresX-2.1.1.jar` as a separate backup outside the active plugins folder; do not load both versions together.
-3. Install Nexo 1.29.1 and provide the matching resource pack to clients. Install optional integrations only when needed.
-4. Start the server once to create/update `plugins/NexoCustomOresX/`. Back up edited YAML before updating. Existing configuration values are retained while new bundled keys are merged.
-5. For the included Paper 26.3 dimension archive, stop the server and merge its `dimensions/minecraft/world_*` folders into the primary `level-name` world. Do not overwrite the primary world's `level.dat`. These worlds are version-specific to Paper/Minecraft 26.3.
+- `container/world/dimensions/minecraft/<world-id>/` — the five pre-generated Paper dimension folders with region and data files.
+- `plugins/Nexo-1.29.1.jar` — the Nexo runtime JAR supplied for this task.
+- `plugins/NexoCustomOresX-2.1.3.jar` — rebuilt plugin with the Paper 26.3 world generator.
+- `plugins/Nexo/` — the provided Nexo item/block asset definitions and resource-pack source files.
+- `plugins/NexoCustomOresX/` — matching plugin configs, including safe spawn Y values and 5,000 borders.
+- `source/` — source for NexoCustomOresX 2.1.3.
+- `Fase10-Preview-1440p.html` — 2560 x 1440 schematic preview. It is an HTML atlas, not a recorded gameplay video.
+- `FASE10-CHUNK-AUDIT.json` — full region-chunk and NBT palette scan results.
 
-## Commands
+## Installation on your server
 
-### Players
+1. Stop Paper and back up `world/` and `plugins/`.
+2. Unzip this archive. Merge the contents of `container/world/dimensions/minecraft/` into your server's existing `world/dimensions/minecraft/` directory. Do not replace the server's root `world/level.dat`, primary-world regions, Nether, or End.
+3. Install `Nexo-1.29.1.jar` and `NexoCustomOresX-2.1.3.jar` in `plugins/`. Merge `plugins/Nexo/` into the Nexo data folder and `plugins/NexoCustomOresX/` into the custom plugin data folder. Let Nexo regenerate/serve its resource pack after startup.
+4. Keep WorldGuard and Multiverse-Core installed. Do not create these names with `VoidGen`; let NexoCustomOresX load the included dimension folders with its themed generator.
+5. Start Paper 26.3 and wait for the Nexo registry and all five `[WorldRotation] Loading custom world` messages. Then check `/mv list` and teleport with `/mvtp world_aurium_highlands`, `/mvtp world_frostite_glacier`, `/mvtp world_moonstone_caverns`, `/mvtp world_sunstone_barrens`, or `/mvtp world_voidite_abyss`.
 
-- `/customores profile` opens the player dashboard. A bare `/customores` prints help.
-- `/customores wiki` opens the English ore field guide.
-- `/customores worlds` opens the five-world gateway; only the three currently active worlds can be entered.
-- `/customores tp <world>` teleports to an active managed world.
-- `/customores theme [palette]` opens or selects a personal UI palette.
-- `/polyglot` opens language selection; `/polyglot <locale>` selects one of 14 locales.
+The plugin sets each world's spawn at x=0,z=0 and the audited safe surface y listed below. It also applies a centered 5,000-block world border. If you already have worlds with these names created using VoidGen, stop the server, back them up, and remove/unload those old world folders before installing the new dimension folders.
 
-### Operators (`nexocustomores.admin` or OP)
+## Generation and scan report
 
-- `/nexocustom` (alias `/nexucustomores`) or `/nexocustom menu` opens Operator Center.
-- `/nexocustom setspawn` explains spawn setup; stand at the desired point in a managed world and run `/nexocustom setspawn confirm`.
-- `/nexocustom worlds status|cycle|reset <world|all> confirm` checks rotation, rotates, or resets worlds. Reset regenerates the selected dimension and removes player builds; set `keep_one_backup: true` before running it.
-- `/nexocustom worldgen status|start <world|all>|cancel` runs throttled pre-generation.
-- `/nexocustom border <world> <size>` sets a border up to 5000 blocks.
-- `/nexocustom ores list|info <ore>|reload` inspects or reloads ore configuration.
-- `/nexocustom scan <radius>`, `/nexocustom inspect <player>`, `/nexocustom rollback <player>`, `/nexocustom antivirus`, `/nexocustom freeze <player>`, `/nexocustom unfreeze <player>`, `/nexocustom quarantine <player>`, `/nexocustom theme list|setserver <palette>|builder`, `/nexocustom give <player> <nexo_item> [amount]`, `/nexocustom reload`.
+Paper 26.3 / Nexo 1.29.1 / Chunky 1.5.3:
 
-## Ore blocks, tools, and resource pack
+| World | Chunky task | Full NBT chunks | Region files | Safe spawn | Nexo ore states |
+|---|---:|---:|---:|---:|---|
+| `world_aurium_highlands` | 192,721 / 100% | 192,721 | 256 | (0, 137, 0) | note 1, 2 |
+| `world_frostite_glacier` | 192,721 / 100% | 192,721 | 256 | (0, 135, 0) | note 7, 8 |
+| `world_moonstone_caverns` | 192,721 / 100% | 192,721 | 256 | (0, 113, 0) | note 5, 6 |
+| `world_sunstone_barrens` | 192,721 / 100% | 192,721 | 256 | (0, 105, 0) | note 3, 4 |
+| `world_voidite_abyss` | 192,721 / 100% | 192,721 | 256 | (0, 102, 0) | note 9, 10 |
 
-Ore block placement and models are Nexo custom blocks defined in the Nexo assets, not ModelEngine entities. ModelEngine is intended for animated entity rigs; it is not required for static ore blocks. Nexo handles the configured pickaxe tier and drops. Vanilla pickaxes and MMOItems/crate pickaxes work when their actual Bukkit material meets the ore's Nexo `best_tool` and `minimal_type` settings.
+Each scan parsed 212,521 stored chunks, with zero NBT parse failures and zero vanilla ore palette entries. The 192,721 Chunky target chunks in every world reached `minecraft:full`. Paper also wrote an extra 19,800 outer neighbor chunks in lower generation statuses (`initialize_light` through `structure_starts`) beyond the Chunky target; these form an 11-chunk outside ring and are outside the 7,000-block generated target. The playable border is much farther inward at 5,000 x 5,000.
 
-New chunks receive Nexo ore generation. Old managed chunks are scanned in small vertical slices as they load. Vanilla ore blocks are removed and converted to the matching Nexo ore inside its configured depth band; outside that band the original host stone is restored. This migration is lazy so it does not synchronously scan all five 5000x5000 worlds at startup. Ensure Nexo finished loading its item registry and clients accepted the matching resource pack. Install the separate Nexo/Geyser resource asset archive and preserve its `Nexo/items/NexoCustomOresX/` and `Nexo/pack/assets/nexocustomoresx/` paths.
+Vanilla ores are not emitted by the themed generator. Custom ore blocks are the Nexo `minecraft:note_block` states shown in the table, so Nexo and its resource pack must be active for their custom visuals and Nexo interactions. Vanilla natural mob generation/spawn reasons are disabled in the five worlds; `CUSTOM` and `COMMAND` spawns are allowed.
 
-## Plugin load order
+Ore bands from `ore-depths.yml`:
 
-The plugin declares Multiverse-Core as a soft dependency so its hooks are available after startup, but it does not also declare `loadbefore: Multiverse-Core`. Those two declarations impose opposing order constraints and caused Paper 26.3 to detect the MMOItems → MythicMobs → Multiverse-Core → NexoCustomOresX → MMOItems/Nexo cycle. The 2.1.2 descriptor keeps optional integration soft-dependencies but has no `loadbefore` edge to Multiverse-Core. MythicMobs, MythicDungeons and ModelEngine are also optional soft-dependencies; no direct API linkage is used. Import worlds after the server has completed startup; existing Paper dimensions can still be loaded and managed by the plugin.
+| World | Ore band | Deep variant |
+|---|---|---|
+| Aurium | Y 0–128 | Y −64 to −1 |
+| Sunstone | Y 0–128 | Y −64 to −1 |
+| Moonstone | Y −48 to 48 | Y −64 to −49 |
+| Frostite | Y 40–180 | Y −64 to 39 |
+| Voidite | Y −40 (rare) | Y −64 to −41 |
 
-## WorldGuard and hot loading
+## Mob runtime dependency
 
-WorldGuard custom flags must register during plugin `onLoad`, before WorldGuard freezes its registry. `/plugman load` after startup cannot register new flags; restart the server for flag registration. Ordinary WorldGuard BUILD/INTERACT checks remain available when custom flags cannot register. Use clean restarts for install/update; Bukkit plugins are not reliably reloadable.
+MythicMobs, ModelEngine, and MythicDungeons runtime JARs/configs were not included in the supplied files, so custom mob spawning/model/dungeon behavior could not be exercised in the test server. The plugin retains its optional MythicMobs recognition hook, while the generator and spawn listener suppress vanilla natural mobs. Install and configure those plugins separately if the worlds should contain their custom mobs.
 
-## Data and compatibility
+## Preview
 
-SQLite is the default local database stored under the plugin data folder. MySQL can be configured in `mysql.yml`. Bundled YAML files are merged on startup; user-defined values are preserved. Paper 26.3 world files must not be downgraded to 26.2/26.1/1.21.11.
-
-
-## 2.1.2 world rules and ore migration
-
-- Vanilla mob spawning is disabled in the five managed worlds. MythicMobs active entities are allowed through an optional reflection check; other plugin entities using CUSTOM/COMMAND can be allowed in `mobs.yml`. Vanilla natural spawning remains blocked, so MythicMobs rules configured to masquerade as NATURAL may also be blocked. Verify custom spawner behavior with the installed MythicMobs version.
-- Leaf decay is canceled in managed worlds, fixing leaves disappearing when generated trees are clipped at chunk edges in older world data. New generator trees also use persistent leaves.
-- Added `ore-depths.yml` for themed ore Y bands. Existing chunks receive a rate-limited cleanup pass as they load: vanilla ore blocks are converted to the matching Nexo theme ore when in its configured band, or host stone outside the band. This migration is lazy to avoid a full-world synchronous scan.
-- New chunks use the plugin's themed generator and Nexo ore populator. Existing already-generated terrain is not rewritten wholesale. To rebuild a world completely from the current generator, use `/nexocustom worlds reset <world|all> confirm` after setting `keep_one_backup: true` in `reset.yml`. Reset recreates the selected world from the updated deterministic generator when it is reopened; it deletes the old dimension data after moving it to a backup. The supplied Paper 26.3 archive remains the existing pre-generated map payload, not a newly baked 2.1.2 terrain archive.
-
-### Commands
-
-Player: `/customores profile`, `/customores wiki`, `/customores worlds`, `/customores theme`, `/customores tp <world>`, `/polyglot`.
-
-Operator (`nexocustomores.admin`): `/nexocustom menu`, `/nexocustom antivirus`, `/nexocustom scan <radius>`, `/nexocustom cycle`, `/nexocustom ores reload`, `/nexocustom worlds reset <world|all> confirm`, `/nexocustom worldgen start <world|all>`, `/nexocustom setspawn confirm`, `/nexocustom freeze <player>`, `/nexocustom unfreeze <player>`, `/nexocustom quarantine <player>`, `/nexocustom inspect <player>`, `/nexocustom border <world> <size>`, `/nexocustom theme <subcommand>`, `/nexocustom give <player> <item> [amount]`, `/nexocustom reload`. See `commands.yml` and `README.md` for the complete alias/subcommand list.
+Open `Fase10-Preview-1440p.html` in a browser for the 2560 x 1440 atlas preview. It is a schematic rendering of the five themes, not a live Minecraft capture or video.
