@@ -1,15 +1,18 @@
 name: NexoCustomOresX
-version: '2.1.1'
+version: '2.1.2'
 main: com.rendra.nexocustomoresx.NexoCustomOresX
 api-version: '1.21'
 author: Rendra
-description: NexoCustomOresX v2.1.1 - Five themed 5000x5000 ore worlds, 24-hour rotation/reset, English GUI, and paced Paper pre-generation.
+description: NexoCustomOresX v2.1.2 - Five themed 5000x5000 ore worlds, 24-hour rotation/reset, English GUI, and paced Paper pre-generation.
 softdepend:
   - Multiverse-Core
   - WorldGuard
   - WorldEdit
   - Nexo
   - MMOItems
+  - MythicMobs
+  - MythicDungeons
+  - ModelEngine
   - floodgate
   - Geyser-Spigot
 

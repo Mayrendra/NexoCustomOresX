@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dedicated Operator & Administrator Command Suite for NexoCustomOresX v2.1 (/nexocustom).
+ * Dedicated Operator & Administrator Command Suite for NexoCustomOresX v2.1.2 (/nexocustom).
  * Features full cyber-security diagnostics, vault rollback, 24h world rotation,
  * dynamic ore configuration, and in-game design token management with comprehensive tab completion.
  */
@@ -445,7 +445,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
 
             case "reload" -> {
                 plugin.reloadAllConfigurations();
-                sender.sendMessage(Component.text("✔ NexoCustomOresX v2.1.1 reloaded successfully! (Configs, messages, commands, ores, menus, themes, locales)", NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("✔ NexoCustomOresX v2.1.2 reloaded successfully! (Configs, messages, commands, ores, menus, themes, locales)", NamedTextColor.GREEN));
                 return true;
             }
 

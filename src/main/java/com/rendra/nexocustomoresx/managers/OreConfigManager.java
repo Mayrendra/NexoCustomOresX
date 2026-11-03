@@ -57,6 +57,9 @@ public class OreConfigManager {
                 // Worldgen
                 int minY = oreSec.getInt(worldgenPath + (nexoFormat ? ".min_height" : ".min_y"), -64);
                 int maxY = oreSec.getInt(worldgenPath + (nexoFormat ? ".max_height" : ".max_y"), 64);
+                String bandPath = "ore_bands." + key.toLowerCase(Locale.ROOT);
+                minY = plugin.getOreDepthsConfig().getInt(bandPath + ".min_y", minY);
+                maxY = plugin.getOreDepthsConfig().getInt(bandPath + ".max_y", maxY);
                 int veinSize = oreSec.getInt(worldgenPath + ".vein_size", 4);
                 int veinsPerChunk = oreSec.getInt(worldgenPath + ".veins_per_chunk", 4);
                 List<String> biomes = oreSec.getStringList(worldgenPath + ".biomes");

@@ -5,11 +5,11 @@
 
     <groupId>com.rendra</groupId>
     <artifactId>NexoCustomOresX</artifactId>
-    <version>2.1.1</version>
+    <version>2.1.2</version>
     <packaging>jar</packaging>
 
     <name>NexoCustomOresX</name>
-    <description>NexoCustomOresX v2.1.1: Five themed ore worlds, safe 24-hour rotation, compact English GUIs, and paced pre-generation</description>
+    <description>NexoCustomOresX v2.1.2: Five themed ore worlds, safe 24-hour rotation, compact English GUIs, and paced pre-generation</description>
 
     <properties>
         <java.version>25</java.version>
@@ -52,7 +52,7 @@
     </dependencies>
 
     <build>
-        <finalName>NexoCustomOresX-2.1.1</finalName>
+        <finalName>NexoCustomOresX-2.1.2</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

@@ -95,7 +95,11 @@ public final class ThemedChunkGenerator extends ChunkGenerator {
     // also silently disabled CustomOrePopulator, leaving every world ore-free.
     @Override public boolean shouldGenerateDecorations() { return true; }
     @Override public boolean shouldGenerateStructures() { return false; }
-    @Override public boolean shouldGenerateMobs() { return true; }
+    // Let MythicMobs/other plugins spawn their configured entities, but keep Paper
+    // from adding vanilla mobs during fresh chunk generation in the mining worlds.
+    @Override public boolean shouldGenerateMobs() {
+        return plugin == null || plugin.getMobsConfig().getBoolean("allow_vanilla_chunk_generation", false);
+    }
     @Override public boolean isParallelCapable() { return true; }
 
     @Override

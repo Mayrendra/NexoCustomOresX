@@ -1,0 +1,22 @@
+# Mob policy for the five NexoCustomOresX mining worlds.
+# Natural vanilla creature spawns are disabled; MythicMobs active entities are detected through an optional reflection hook.
+disable_vanilla_natural_spawns: true
+allow_vanilla_chunk_generation: false
+
+blocked_vanilla_spawn_reasons:
+  - NATURAL
+  - CHUNK_GEN
+  - PATROL
+  - REINFORCEMENTS
+  - RAID
+  - VILLAGE_DEFENSE
+  - VILLAGE_INVASION
+  - JOCKEY
+  - SPAWNER
+  - SPAWNER_EGG
+  - DISPENSE_EGG
+
+# Other plugins that deliberately use CUSTOM or COMMAND are allowed. MythicMobs entities are separately recognized.
+allowed_spawn_reasons:
+  - CUSTOM
+  - COMMAND
