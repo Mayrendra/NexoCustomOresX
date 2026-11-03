@@ -16,3 +16,8 @@ pregen:
   # One asynchronous chunk request every N ticks; increase this only on a tested server.
   interval_ticks: 20
   progress_save_every_chunks: 256
+
+
+tree_protection:
+  # Cancel leaf decay in these custom-generated worlds, including legacy chunks whose old trees had clipped canopies.
+  cancel_leaf_decay: true

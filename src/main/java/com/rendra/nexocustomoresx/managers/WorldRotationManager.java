@@ -251,7 +251,15 @@ public class WorldRotationManager {
         int spawnX = worldsConfig.getInt("worlds_pool." + known.name() + ".spawn_x", 0);
         int spawnZ = worldsConfig.getInt("worlds_pool." + known.name() + ".spawn_z", 0);
         int defaultY = world.getHighestBlockYAt(spawnX, spawnZ, org.bukkit.HeightMap.MOTION_BLOCKING_NO_LEAVES) + 1;
-        int spawnY = worldsConfig.getInt("worlds_pool." + known.name() + ".spawn_y", defaultY);
+        int configuredSpawnY = worldsConfig.getInt("worlds_pool." + known.name() + ".spawn_y", defaultY);
+        // A stale/invalid configured Y (older defaults included -1) must never place
+        // players underground or into the void. Managed-world spawns are surface-safe.
+        int spawnY = configuredSpawnY < defaultY ? defaultY : configuredSpawnY;
+        if (spawnY != configuredSpawnY) {
+            worldsConfig.set("worlds_pool." + known.name() + ".spawn_y", spawnY);
+            try { worldsConfig.save(worldsFile); }
+            catch (IOException e) { plugin.getLogger().warning("[WorldRotation] Could not persist corrected safe spawn height for " + known.name() + ": " + e.getMessage()); }
+        }
         float spawnYaw = (float) worldsConfig.getDouble("worlds_pool." + known.name() + ".spawn_yaw", 0.0);
         float spawnPitch = (float) worldsConfig.getDouble("worlds_pool." + known.name() + ".spawn_pitch", 0.0);
         world.setSpawnLocation(new Location(world, spawnX, spawnY, spawnZ, spawnYaw, spawnPitch));

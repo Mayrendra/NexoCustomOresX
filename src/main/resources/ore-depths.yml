@@ -1,0 +1,41 @@
+# Custom ore depth bands for the five themed worlds. This file overrides worldgen Y ranges in ores.yml.
+# Surface/deepslate bands are intentionally separate so the correct Nexo model is selected.
+worlds:
+  world_aurium_highlands:
+    surface_ore: aurium_ore
+    deep_ore: aurium_deepslate_ore
+    description: Highlands; aurium reaches from near the surface to Y 0.
+  world_sunstone_barrens:
+    surface_ore: sunstone_ore
+    deep_ore: sunstone_deepslate_ore
+    description: Desert and badlands layers.
+  world_moonstone_caverns:
+    surface_ore: moonstone_ore
+    deep_ore: moonstone_deepslate_ore
+    description: Cave-focused distribution, increased density in deep cave bands.
+  world_frostite_glacier:
+    surface_ore: frostite_ore
+    deep_ore: frostite_deepslate_ore
+    description: Tundra and snowy peaks.
+  world_voidite_abyss:
+    surface_ore: voidite_ore
+    deep_ore: voidite_deepslate_ore
+    description: Deep abyss, below Y -40.
+
+cleanup:
+  # Lazy scan of old saved chunks; one vertical slice is processed at a time.
+  min_y: -64
+  max_y: 319
+  vertical_slice: 16
+
+ore_bands:
+  aurium_ore: {min_y: 0, max_y: 128}
+  aurium_deepslate_ore: {min_y: -64, max_y: -1}
+  sunstone_ore: {min_y: 0, max_y: 128}
+  sunstone_deepslate_ore: {min_y: -64, max_y: -1}
+  moonstone_ore: {min_y: -48, max_y: 48}
+  moonstone_deepslate_ore: {min_y: -64, max_y: -49}
+  frostite_ore: {min_y: 40, max_y: 180}
+  frostite_deepslate_ore: {min_y: -64, max_y: 39}
+  voidite_ore: {min_y: -40, max_y: -40}
+  voidite_deepslate_ore: {min_y: -64, max_y: -41}

@@ -13,6 +13,7 @@ import com.rendra.nexocustomoresx.listeners.OreMiningListener;
 import com.rendra.nexocustomoresx.listeners.ExistingChunkOreSeeder;
 import com.rendra.nexocustomoresx.listeners.PlayerSecurityListener;
 import com.rendra.nexocustomoresx.listeners.SecurityProtectionListener;
+import com.rendra.nexocustomoresx.listeners.ManagedWorldRulesListener;
 import com.rendra.nexocustomoresx.managers.*;
 import com.rendra.nexocustomoresx.models.UserData;
 import com.rendra.nexocustomoresx.ui.CustomUIManager;
@@ -51,11 +52,14 @@ public class NexoCustomOresX extends JavaPlugin {
     private AntiDupeManager antiDupeManager;
     private SecurityScanner securityScanner;
     private OreConfigManager oreConfigManager;
+    private ExistingChunkOreSeeder existingChunkOreSeeder;
     private DesignSystemManager designSystemManager;
 
     private FileConfiguration mysqlConfig;
     private FileConfiguration securityConfig;
     private FileConfiguration worldgenConfig;
+    private FileConfiguration mobsConfig;
+    private FileConfiguration oreDepthsConfig;
     private FileConfiguration resetConfig;
     private FileConfiguration messagesConfig;
     private FileConfiguration commandsConfig;
@@ -89,6 +93,8 @@ public class NexoCustomOresX extends JavaPlugin {
         updateBundledYaml("mysql.yml");
         updateBundledYaml("worlds.yml");
         updateBundledYaml("worldgen.yml");
+        updateBundledYaml("mobs.yml");
+        updateBundledYaml("ore-depths.yml");
         updateBundledYaml("reset.yml");
         updateBundledYaml("security.yml");
         updateBundledYaml("ores.yml");
@@ -132,7 +138,9 @@ public class NexoCustomOresX extends JavaPlugin {
         initializeWorldsWhenNexoIsReady();
 
         // 4. Register Event Listeners
-        getServer().getPluginManager().registerEvents(new ExistingChunkOreSeeder(this), this);
+        this.existingChunkOreSeeder = new ExistingChunkOreSeeder(this);
+        getServer().getPluginManager().registerEvents(existingChunkOreSeeder, this);
+        getServer().getPluginManager().registerEvents(new ManagedWorldRulesListener(this), this);
         getServer().getPluginManager().registerEvents(new OreMiningListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerSecurityListener(this), this);
         getServer().getPluginManager().registerEvents(new SecurityProtectionListener(this), this);
@@ -178,7 +186,7 @@ public class NexoCustomOresX extends JavaPlugin {
             }
         }.runTaskTimer(this, 600L, 600L);
 
-        getLogger().info("NexoCustomOresX v2.1.1 initialized. New chunks and loaded legacy chunks receive Nexo ores after the item registry is ready.");
+        getLogger().info("NexoCustomOresX v2.1.2 initialized. Five managed ore worlds are ready for themed Nexo ores and custom mobs.");
     }
 
     private void initializeWorldsWhenNexoIsReady() {
@@ -197,12 +205,14 @@ public class NexoCustomOresX extends JavaPlugin {
                 if (NexoHook.isItemRegistryReady()) {
                     cancel();
                     worldRotationManager.initialize();
+                    existingChunkOreSeeder.enqueueLoadedManagedChunks();
                     startConfiguredPregen();
                     getLogger().info("Nexo item registry is ready; starting custom ore worlds.");
                 } else if (attempts >= 60) {
                     cancel();
                     getLogger().severe("Nexo custom item registry did not become ready within 60 seconds. Starting without ore generation to avoid placing plain Note Blocks.");
                     worldRotationManager.initialize();
+                    existingChunkOreSeeder.enqueueLoadedManagedChunks();
                     startConfiguredPregen();
                 }
             }
@@ -224,7 +234,7 @@ public class NexoCustomOresX extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        getLogger().info("Shutting down NexoCustomOresX v2.1.1. Persisting online player snapshots...");
+        getLogger().info("Shutting down NexoCustomOresX v2.1.2. Persisting online player snapshots...");
 
         // Synchronously save player snapshots on disable (Prevents IllegalPluginAccessException)
         if (rollbackPreventionManager != null) {
@@ -245,9 +255,15 @@ public class NexoCustomOresX extends JavaPlugin {
     private void printStartupBanner() {
         var console = getServer().getConsoleSender();
         MiniMessage mm = MiniMessage.miniMessage();
-        console.sendMessage(mm.deserialize("<gradient:#46D8C9:#E3AA5B><bold>✦ NexoCustomOresX v2.1.1 ✦</bold></gradient>"));
-        console.sendMessage(mm.deserialize("<aqua>Author: <gold>By Rendra</gold> <dark_gray>|</dark_gray> Custom Ores • Worlds • GUI</aqua>"));
-        console.sendMessage(mm.deserialize("<dark_aqua>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</dark_aqua>"));
+        console.sendMessage(mm.deserialize("<gradient:#39D8C8:#BCEB73:#FFB547><bold>███╗   ██╗███████╗██╗  ██╗ ██████╗</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<gradient:#39D8C8:#BCEB73:#FFB547><bold>████╗  ██║██╔════╝╚██╗██╔╝██╔═══██╗</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<gradient:#39D8C8:#BCEB73:#FFB547><bold>██╔██╗ ██║█████╗   ╚███╔╝ ██║   ██║</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<gradient:#39D8C8:#BCEB73:#FFB547><bold>██║╚██╗██║██╔══╝   ██╔██╗ ██║   ██║</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<gradient:#39D8C8:#BCEB73:#FFB547><bold>██║ ╚████║███████╗██╔╝ ██╗╚██████╔╝</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<gradient:#39D8C8:#BCEB73:#FFB547><bold>╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝  X</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<aqua><bold>NexoCustomOresX</bold> <gray>•</gray> <yellow>v2.1.2</yellow> <dark_gray>|</dark_gray> Author: <gold>By Rendra</gold></aqua>"));
+        console.sendMessage(mm.deserialize("<green>Paper</green> <gray>•</gray> <aqua>Nexo</aqua> <gray>•</gray> <light_purple>MMOItems</light_purple> <gray>•</gray> <red>MythicMobs / MythicDungeons</red> <gray>•</gray> <gold>ModelEngine</gold>"));
+        console.sendMessage(mm.deserialize("<dark_aqua>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</dark_aqua>"));
     }
 
     /** Move the v1.9 shipped full-border auto-generation default to opt-in once. */
@@ -337,11 +353,13 @@ public class NexoCustomOresX extends JavaPlugin {
         File secFile = new File(getDataFolder(), "security.yml");
         this.securityConfig = YamlConfiguration.loadConfiguration(secFile);
         this.worldgenConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "worldgen.yml"));
+        this.mobsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "mobs.yml"));
+        this.oreDepthsConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "ore-depths.yml"));
         this.resetConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "reset.yml"));
     }
 
     public void reloadAllConfigurations() {
-        for (String path : new String[]{"config.yml", "mysql.yml", "worlds.yml", "worldgen.yml", "reset.yml", "security.yml", "ores.yml",
+        for (String path : new String[]{"config.yml", "mysql.yml", "worlds.yml", "worldgen.yml", "mobs.yml", "ore-depths.yml", "reset.yml", "security.yml", "ores.yml",
                 "design_tokens.yml", "guis.yml", "menus.yml", "messages.yml", "commands.yml", "player-themes.yml"}) {
             updateBundledYaml(path);
         }
@@ -508,5 +526,13 @@ public class NexoCustomOresX extends JavaPlugin {
     public FileConfiguration getMysqlConfig() { return mysqlConfig; }
     public FileConfiguration getSecurityConfig() { return securityConfig; }
     public FileConfiguration getWorldgenConfig() { return worldgenConfig; }
+    public FileConfiguration getMobsConfig() { return mobsConfig; }
+    public FileConfiguration getOreDepthsConfig() { return oreDepthsConfig; }
     public FileConfiguration getResetConfig() { return resetConfig; }
+
+    public boolean isManagedOreWorld(String name) {
+        return name != null && java.util.Set.of("world_aurium_highlands", "world_frostite_glacier",
+                "world_moonstone_caverns", "world_sunstone_barrens", "world_voidite_abyss")
+                .contains(name.toLowerCase(java.util.Locale.ROOT));
+    }
 }
