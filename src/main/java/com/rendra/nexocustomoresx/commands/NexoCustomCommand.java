@@ -445,7 +445,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
 
             case "reload" -> {
                 plugin.reloadAllConfigurations();
-                sender.sendMessage(Component.text("✔ NexoCustomOresX v2.1.0 reloaded successfully! (Configs, messages, commands, ores, menus, themes, locales)", NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("✔ NexoCustomOresX v2.1.1 reloaded successfully! (Configs, messages, commands, ores, menus, themes, locales)", NamedTextColor.GREEN));
                 return true;
             }
 

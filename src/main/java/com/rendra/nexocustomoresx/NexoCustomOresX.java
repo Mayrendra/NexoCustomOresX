@@ -178,7 +178,7 @@ public class NexoCustomOresX extends JavaPlugin {
             }
         }.runTaskTimer(this, 600L, 600L);
 
-        getLogger().info("NexoCustomOresX v2.1.0 initialized. New chunks and loaded legacy chunks receive Nexo ores after the item registry is ready.");
+        getLogger().info("NexoCustomOresX v2.1.1 initialized. New chunks and loaded legacy chunks receive Nexo ores after the item registry is ready.");
     }
 
     private void initializeWorldsWhenNexoIsReady() {
@@ -224,7 +224,7 @@ public class NexoCustomOresX extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        getLogger().info("Shutting down NexoCustomOresX v2.1.0. Persisting online player snapshots...");
+        getLogger().info("Shutting down NexoCustomOresX v2.1.1. Persisting online player snapshots...");
 
         // Synchronously save player snapshots on disable (Prevents IllegalPluginAccessException)
         if (rollbackPreventionManager != null) {
@@ -245,7 +245,7 @@ public class NexoCustomOresX extends JavaPlugin {
     private void printStartupBanner() {
         var console = getServer().getConsoleSender();
         MiniMessage mm = MiniMessage.miniMessage();
-        console.sendMessage(mm.deserialize("<gradient:#46D8C9:#E3AA5B><bold>✦ NexoCustomOresX v2.1.0 ✦</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<gradient:#46D8C9:#E3AA5B><bold>✦ NexoCustomOresX v2.1.1 ✦</bold></gradient>"));
         console.sendMessage(mm.deserialize("<aqua>Author: <gold>By Rendra</gold> <dark_gray>|</dark_gray> Custom Ores • Worlds • GUI</aqua>"));
         console.sendMessage(mm.deserialize("<dark_aqua>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</dark_aqua>"));
     }
