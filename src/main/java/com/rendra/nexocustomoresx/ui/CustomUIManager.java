@@ -31,7 +31,7 @@ import java.util.Comparator;
 import java.util.UUID;
 
 /**
- * In-game GUI system with configurable menus and Nexo item icons for NexoCustomOresX v2.0.
+ * In-game GUI system with configurable menus and Nexo item icons for NexoCustomOresX v2.1.
  * Replaces Book UI with an RPG Profile & Dashboard GUI styled directly from player profile reference.
  */
 public class CustomUIManager {
@@ -219,27 +219,6 @@ public class CustomUIManager {
         inv.setItem(getMenuSlot("player-dashboard", "language", 29), configuredItem("language", Material.WRITABLE_BOOK,
                 "<#8DE2D5><bold>POLYGLOT</bold></#8DE2D5>", "<gray>Language: " + plugin.getPlayerLanguage(player.getUniqueId()), "<yellow>Choose from 14 languages</yellow>"));
 
-        // 10. SECURITY & VAULT INTEGRITY (Slot 31)
-        ItemStack vault = new ItemStack(Material.SHIELD);
-        ItemMeta vaultMeta = vault.getItemMeta();
-        if (vaultMeta != null) {
-            vaultMeta.displayName(MiniMessage.miniMessage().deserialize("<green><bold>◈ SECURITY & VAULT INTEGRITY ◈</bold></green>"));
-            List<Component> lore = new ArrayList<>();
-            lore.add(MiniMessage.miniMessage().deserialize("<gray>Inventory Vault:</gray> <aqua>Snapshot system enabled</aqua>"));
-            lore.add(MiniMessage.miniMessage().deserialize("<gray>Ore checks:</gray> <aqua>Mining validation active</aqua>"));
-            lore.add(MiniMessage.miniMessage().deserialize("<gray>WorldGuard:</gray> " + (com.rendra.nexocustomoresx.hooks.WorldGuardHook.isAvailable() ? "<green>connected</green>" : "<dark_gray>not installed</dark_gray>")));
-            lore.add(MiniMessage.miniMessage().deserialize("<gray>MMOItems:</gray> " + (MMOItemsHook.isAvailable() ? "<green>connected</green>" : "<dark_gray>not installed</dark_gray>")));
-            vaultMeta.lore(lore);
-            vault.setItemMeta(vaultMeta);
-        }
-        inv.setItem(31, vault);
-
-        // 11. OPERATOR CENTER (Slot 33 - Visible only if OP)
-        if (player.isOp() || player.hasPermission("nexocustomores.admin")) {
-            inv.setItem(getMenuSlot("player-dashboard", "operator", 33), configuredItem("operator", Material.CONDUIT,
-                    "<#E7B769><bold>OPERATOR CONSOLE</bold></#E7B769>", "<gray>Authorized administration tools</gray>", "<yellow>/nexocustom menu</yellow>"));
-        }
-
         // 12. Close Button (Slot 49 - Matching Photo's Close Button)
         inv.setItem(getMenuSlot("player-dashboard", "close", 49), configuredItem("close", Material.BARRIER,
                 "<#E77F70><bold>CLOSE</bold></#E77F70>"));
@@ -256,25 +235,25 @@ public class CustomUIManager {
 
         fillPixelCanvas(inv);
 
-        // Aurium (Image 2: Di mana saja, permukaan sampai Y 0 | Senjata tier 2, semua gem Rough)
+        // Ore cards use English labels for all players.
         inv.setItem(11, createOreInfoItem("aurium", Material.RAW_GOLD, "<gradient:#FFE040:#DF9B00><bold>Aurium Ore</bold></gradient>",
-                "Di mana saja, permukaan sampai Y 0", "Senjata tier 2, semua gem Rough", "IRON Pickaxe+", "AURIUM_BLADE (Tier 2)", "Rough Gems", "raw_aurium / aurium_ingot"));
+                "Highlands; Y 0 to 48", "Tier 2 weapons and rough gems", "Iron pickaxe or better", "AURIUM_BLADE (Tier 2)", "Rough gems", "raw_aurium / aurium_ingot"));
 
-        // Sunstone (Image 2: Gurun, badlands | Senjata tier 3, gem serang)
+        // Sunstone: desert and badlands ore.
         inv.setItem(13, createOreInfoItem("sunstone", Material.COPPER_INGOT, "<gradient:#FF5500:#FFDD66><bold>Sunstone Ore</bold></gradient>",
-                "Gurun, badlands (Y 10 s/d 80)", "Senjata tier 3, gem serang", "IRON Pickaxe+", "SUNSTONE_SCIMITAR (Tier 3)", "Gem Serang (Solar Strike)", "sunstone_gem"));
+                "Desert and badlands; Y 10 to 80", "Tier 3 weapons and attack gems", "Iron pickaxe or better", "SUNSTONE_SCIMITAR (Tier 3)", "Attack gems (Solar Strike)", "sunstone_gem"));
 
-        // Moonstone (Image 2: Gua dalam, lebih banyak di malam hari | Gem pertahanan dan armor)
+        // Moonstone: deep cave ore.
         inv.setItem(15, createOreInfoItem("moonstone", Material.AMETHYST_SHARD, "<gradient:#A0F0FF:#FFFFFF><bold>Moonstone Ore</bold></gradient>",
-                "Gua dalam, lebih banyak di malam hari (Y 90 s/d 256)", "Gem pertahanan dan armor", "DIAMOND Pickaxe+", "MOONSTONE_CHESTPLATE", "Gem Pertahanan (Lunar Aegis)", "moonstone_shard"));
+                "Deep caves; Y -64 to -1", "Defense gems and armor", "Diamond pickaxe or better", "MOONSTONE_CHESTPLATE", "Defense gems (Lunar Aegis)", "moonstone_shard"));
 
-        // Frostite (Image 2: Tundra, gunung es | Gem kontrol (slow, dll.))
+        // Frostite: glacier ore.
         inv.setItem(29, createOreInfoItem("frostite", Material.DIAMOND, "<gradient:#DFF6FF:#5EC4FF><bold>Frostite Ore</bold></gradient>",
-                "Tundra, gunung es (Y 60 s/d 256)", "Gem kontrol (slow, dll.)", "IRON Pickaxe+", "Cryo Equipment", "Gem Kontrol (Slow / Freeze CC)", "frostite_crystal"));
+                "Glacier and tundra; Y 0 to 80", "Control gems and cryo equipment", "Iron pickaxe or better", "Cryo equipment", "Control gems (Slow / Freeze)", "frostite_crystal"));
 
-        // Voidite (Image 2: Paling dalam (di bawah Y -40), langka | Senjata tier 4, gem Radiant)
+        // Voidite: rare deep ore.
         inv.setItem(33, createOreInfoItem("voidite", Material.NETHERITE_SCRAP, "<gradient:#9D4EDD:#E0AAFF><bold>Voidite Ore</bold></gradient>",
-                "Paling dalam (di bawah Y -40), langka", "Senjata tier 4, gem Radiant", "NETHERITE Pickaxe ONLY", "VOID_REAPER (Tier 4)", "Gem Radiant (Radiant Void Core)", "voidite_scrap / voidite_ingot"));
+                "Deep layers; Y -64 to -41", "Tier 4 weapons and radiant gems", "Netherite pickaxe", "VOID_REAPER (Tier 4)", "Radiant gems (Void Core)", "voidite_scrap / voidite_ingot"));
 
         // Navigation Controls
         inv.setItem(getMenuSlot("encyclopedia", "back", 45), configuredItem("back", Material.ARROW, "<#71DACE><bold>BACK TO PROFILE</bold></#71DACE>"));
@@ -504,7 +483,7 @@ public class CustomUIManager {
             lore.add(MiniMessage.miniMessage().deserialize("<gray>World ID:</gray> <dark_gray>" + worldKey + "</dark_gray>"));
             lore.add(Component.empty());
             if (active) {
-                lore.add(MiniMessage.miniMessage().deserialize("<green><bold>[ ✔ OPEN NOW - KLIK UNTUK TELEPORT ]</bold></green>"));
+                lore.add(MiniMessage.miniMessage().deserialize("<green><bold>[ ✔ OPEN NOW - CLICK TO TELEPORT ]</bold></green>"));
             } else {
                 lore.add(MiniMessage.miniMessage().deserialize("<red><bold>[ ✖ LOCKED IN 24H ROTATION ]</bold></red>"));
             }

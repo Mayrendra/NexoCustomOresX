@@ -2,6 +2,9 @@ package com.rendra.nexocustomoresx.managers;
 
 import com.rendra.nexocustomoresx.NexoCustomOresX;
 import org.bukkit.Material;
+import org.bukkit.Bukkit;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Leaves;
 import org.bukkit.block.Biome;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
@@ -198,7 +201,9 @@ public final class ThemedChunkGenerator extends ChunkGenerator {
             int radius = dy == height + 1 ? 1 : 2;
             for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
                 if ((dx != 0 || dz != 0 || dy == height + 1) && x + dx >= 0 && x + dx < 16 && z + dz >= 0 && z + dz < 16) {
-                    data.setBlock(x + dx, y + dy, z + dz, leaves);
+                    BlockData leafData = Bukkit.createBlockData(leaves);
+                    if (leafData instanceof Leaves leaf) leaf.setPersistent(true);
+                    data.setBlock(x + dx, y + dy, z + dz, leafData);
                 }
             }
         }
@@ -244,3 +249,5 @@ public final class ThemedChunkGenerator extends ChunkGenerator {
         }
     }
 }
+
+

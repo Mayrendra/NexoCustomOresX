@@ -250,9 +250,36 @@ public class WorldRotationManager {
         world.getPopulators().add(new CustomOrePopulator(plugin));
         int spawnX = worldsConfig.getInt("worlds_pool." + known.name() + ".spawn_x", 0);
         int spawnZ = worldsConfig.getInt("worlds_pool." + known.name() + ".spawn_z", 0);
-        int spawnY = world.getHighestBlockYAt(spawnX, spawnZ, org.bukkit.HeightMap.MOTION_BLOCKING_NO_LEAVES) + 1;
-        world.setSpawnLocation(spawnX, spawnY, spawnZ);
+        int defaultY = world.getHighestBlockYAt(spawnX, spawnZ, org.bukkit.HeightMap.MOTION_BLOCKING_NO_LEAVES) + 1;
+        int spawnY = worldsConfig.getInt("worlds_pool." + known.name() + ".spawn_y", defaultY);
+        float spawnYaw = (float) worldsConfig.getDouble("worlds_pool." + known.name() + ".spawn_yaw", 0.0);
+        float spawnPitch = (float) worldsConfig.getDouble("worlds_pool." + known.name() + ".spawn_pitch", 0.0);
+        world.setSpawnLocation(new Location(world, spawnX, spawnY, spawnZ, spawnYaw, spawnPitch));
         return world;
+    }
+
+    /** Persist a safe spawn selected by an operator inside one of the five managed worlds. */
+    public boolean setManagedSpawn(Location location) {
+        if (location == null || location.getWorld() == null || worldsConfig == null) return false;
+        CustomWorldInfo known = getWorldInfo(location.getWorld().getName());
+        if (known == null) return false;
+        int x = location.getBlockX();
+        int z = location.getBlockZ();
+        int y = location.getWorld().getHighestBlockYAt(x, z, org.bukkit.HeightMap.MOTION_BLOCKING_NO_LEAVES) + 1;
+        String path = "worlds_pool." + known.name() + ".";
+        worldsConfig.set(path + "spawn_x", x);
+        worldsConfig.set(path + "spawn_y", y);
+        worldsConfig.set(path + "spawn_z", z);
+        worldsConfig.set(path + "spawn_yaw", location.getYaw());
+        worldsConfig.set(path + "spawn_pitch", location.getPitch());
+        try {
+            worldsConfig.save(worldsFile);
+            location.getWorld().setSpawnLocation(new Location(location.getWorld(), x, y, z, location.getYaw(), location.getPitch()));
+            return true;
+        } catch (IOException ex) {
+            plugin.getLogger().severe("[WorldRotation] Could not save spawn for " + known.name() + ": " + ex.getMessage());
+            return false;
+        }
     }
 
     /** Reset one known ore world only after saving/unloading it; disk work runs off the server thread. */
@@ -473,3 +500,4 @@ public class WorldRotationManager {
 
     public record CustomWorldInfo(String name, String displayName, String miniMessageName, String description, String primaryOre) {}
 }
+

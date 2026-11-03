@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dedicated Operator & Administrator Command Suite for NexoCustomOresX v2.0 (/nexocustom).
+ * Dedicated Operator & Administrator Command Suite for NexoCustomOresX v2.1 (/nexocustom).
  * Features full cyber-security diagnostics, vault rollback, 24h world rotation,
  * dynamic ore configuration, and in-game design token management with comprehensive tab completion.
  */
@@ -63,6 +63,27 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
                 } else {
                     sendAdminHelp(sender);
                 }
+                return true;
+            }
+            case "setspawn" -> {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(Component.text("Only a player can set a world spawn.", NamedTextColor.RED));
+                    return true;
+                }
+                if (args.length != 2 || !args[1].equalsIgnoreCase("confirm")) {
+                    sender.sendMessage(Component.text("Stand at the desired safe spawn in one of the five custom worlds, then run /nexocustom setspawn confirm.", NamedTextColor.YELLOW));
+                    return true;
+                }
+                String currentWorld = player.getWorld().getName();
+                if (plugin.getWorldRotationManager().getWorldInfo(currentWorld) == null) {
+                    sender.sendMessage(Component.text("You must be standing inside one of the five managed ore worlds.", NamedTextColor.RED));
+                    return true;
+                }
+                if (!plugin.getWorldRotationManager().setManagedSpawn(player.getLocation())) {
+                    sender.sendMessage(Component.text("Could not save the spawn. Check worlds.yml permissions and the server log.", NamedTextColor.RED));
+                    return true;
+                }
+                sender.sendMessage(Component.text("Saved the safe spawn for " + currentWorld + " to worlds.yml.", NamedTextColor.GREEN));
                 return true;
             }
             case "inspect" -> {
@@ -424,7 +445,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
 
             case "reload" -> {
                 plugin.reloadAllConfigurations();
-                sender.sendMessage(Component.text("✔ NexoCustomOresX v2.0.0 reloaded successfully! (Configs, messages, commands, ores, menus, themes, locales)", NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("✔ NexoCustomOresX v2.1.0 reloaded successfully! (Configs, messages, commands, ores, menus, themes, locales)", NamedTextColor.GREEN));
                 return true;
             }
 
@@ -449,7 +470,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
 
         if (args.length == 1) {
             return filterPrefix(List.of(
-                    "inspect", "rollback", "scan", "freeze", "unfreeze", "quarantine",
+                    "inspect", "setspawn", "rollback", "scan", "freeze", "unfreeze", "quarantine",
                     "antivirus", "cycle", "worlds", "worldgen", "border", "ores", "theme", "give", "reload"
             ), args[0]);
         }
@@ -459,6 +480,7 @@ public class NexoCustomCommand implements CommandExecutor, TabCompleter {
             return switch (sub) {
                 case "inspect", "rollback", "freeze", "unfreeze", "quarantine", "give" ->
                         filterPrefix(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList(), args[1]);
+                case "setspawn" -> filterPrefix(List.of("confirm"), args[1]);
                 case "border" ->
                         filterPrefix(plugin.getWorldRotationManager().getActiveWorldNames(), args[1]);
                 case "ores" ->

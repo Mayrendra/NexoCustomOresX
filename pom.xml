@@ -5,14 +5,14 @@
 
     <groupId>com.rendra</groupId>
     <artifactId>NexoCustomOresX</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
     <packaging>jar</packaging>
 
     <name>NexoCustomOresX</name>
-    <description>NexoCustomOresX v2.0: Five themed ore worlds, safe 24-hour rotation, compact English GUIs, and paced pre-generation</description>
+    <description>NexoCustomOresX v2.1: Five themed ore worlds, safe 24-hour rotation, compact English GUIs, and paced pre-generation</description>
 
     <properties>
-        <java.version>21</java.version>
+        <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -32,7 +32,7 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.21.11-R0.1-SNAPSHOT</version>
+            <version>26.3.build.231-stable</version>
             <scope>provided</scope>
         </dependency>
 
@@ -52,14 +52,14 @@
     </dependencies>
 
     <build>
-        <finalName>NexoCustomOresX-2.0</finalName>
+        <finalName>NexoCustomOresX-2.1</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <release>21</release>
+                    <release>25</release>
                 </configuration>
             </plugin>
         </plugins>

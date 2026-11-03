@@ -12,4 +12,4 @@ teleported: "<green>Teleported to <aqua>{world}</aqua>. The 5000 x 5000 world bo
 invalid_language: "<red>Language code <yellow>{code}</yellow> is not supported."
 language_changed: "<green>Language changed to <aqua>{language}</aqua>."
 theme_usage: "<yellow>Usage: /customores theme [theme-id]"
-reload_success: "<green>NexoCustomOresX v2.0.0 configuration reloaded."
+reload_success: "<green>NexoCustomOresX v2.1.0 configuration reloaded."
