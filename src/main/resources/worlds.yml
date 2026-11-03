@@ -18,6 +18,7 @@ worlds_pool:
     description: "Everywhere, surface down to Y 0. Tier 2 Weapons & all Rough Gems."
     border_size: 5000.0
     spawn_x: 0
+    spawn_y: -1
     spawn_z: 0
     primary_ore: "aurium_ore"
   world_sunstone_barrens:

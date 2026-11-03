@@ -10,6 +10,7 @@ import com.rendra.nexocustomoresx.hooks.NexoHook;
 import com.rendra.nexocustomoresx.hooks.WorldGuardHook;
 import com.rendra.nexocustomoresx.listeners.CustomGUIListener;
 import com.rendra.nexocustomoresx.listeners.OreMiningListener;
+import com.rendra.nexocustomoresx.listeners.ExistingChunkOreSeeder;
 import com.rendra.nexocustomoresx.listeners.PlayerSecurityListener;
 import com.rendra.nexocustomoresx.listeners.SecurityProtectionListener;
 import com.rendra.nexocustomoresx.managers.*;
@@ -23,6 +24,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.generator.ChunkGenerator;
 
 import java.io.File;
 import java.io.InputStream;
@@ -59,6 +61,16 @@ public class NexoCustomOresX extends JavaPlugin {
     private FileConfiguration commandsConfig;
     private final Map<UUID, String> pendingLanguages = new ConcurrentHashMap<>();
     private final Map<UUID, UserData> userDataCache = new ConcurrentHashMap<>();
+
+    /** Multiverse-Core can request this generator with generator=NexoCustomOresX. */
+    @Override
+    public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
+        if (worldName == null) return null;
+        String normalized = worldName.toLowerCase(java.util.Locale.ROOT);
+        if (!java.util.Set.of("world_aurium_highlands", "world_frostite_glacier", "world_moonstone_caverns",
+                "world_sunstone_barrens", "world_voidite_abyss").contains(normalized)) return null;
+        return new ThemedChunkGenerator(this, normalized, 5000, 280, 63);
+    }
 
     @Override
     public void onLoad() {
@@ -120,6 +132,7 @@ public class NexoCustomOresX extends JavaPlugin {
         initializeWorldsWhenNexoIsReady();
 
         // 4. Register Event Listeners
+        getServer().getPluginManager().registerEvents(new ExistingChunkOreSeeder(this), this);
         getServer().getPluginManager().registerEvents(new OreMiningListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerSecurityListener(this), this);
         getServer().getPluginManager().registerEvents(new SecurityProtectionListener(this), this);
@@ -165,7 +178,7 @@ public class NexoCustomOresX extends JavaPlugin {
             }
         }.runTaskTimer(this, 600L, 600L);
 
-        getLogger().info("NexoCustomOresX v2.0.0 initialized. World startup is deferred until Nexo registers custom items.");
+        getLogger().info("NexoCustomOresX v2.1.0 initialized. New chunks and loaded legacy chunks receive Nexo ores after the item registry is ready.");
     }
 
     private void initializeWorldsWhenNexoIsReady() {
@@ -211,7 +224,7 @@ public class NexoCustomOresX extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        getLogger().info("Shutting down NexoCustomOresX v2.0.0. Persisting online player snapshots...");
+        getLogger().info("Shutting down NexoCustomOresX v2.1.0. Persisting online player snapshots...");
 
         // Synchronously save player snapshots on disable (Prevents IllegalPluginAccessException)
         if (rollbackPreventionManager != null) {
@@ -232,7 +245,7 @@ public class NexoCustomOresX extends JavaPlugin {
     private void printStartupBanner() {
         var console = getServer().getConsoleSender();
         MiniMessage mm = MiniMessage.miniMessage();
-        console.sendMessage(mm.deserialize("<gradient:#46D8C9:#E3AA5B><bold>✦ NexoCustomOresX v2.0.0 ✦</bold></gradient>"));
+        console.sendMessage(mm.deserialize("<gradient:#46D8C9:#E3AA5B><bold>✦ NexoCustomOresX v2.1.0 ✦</bold></gradient>"));
         console.sendMessage(mm.deserialize("<aqua>Author: <gold>By Rendra</gold> <dark_gray>|</dark_gray> Custom Ores • Worlds • GUI</aqua>"));
         console.sendMessage(mm.deserialize("<dark_aqua>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</dark_aqua>"));
     }

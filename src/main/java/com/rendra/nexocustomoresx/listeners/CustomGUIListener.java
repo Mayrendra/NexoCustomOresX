@@ -58,10 +58,6 @@ public class CustomGUIListener implements Listener {
             } else if (slot == plugin.getCustomUIManager().getMenuSlot("player-dashboard", "language", 29)) {
                 // Open Language Selector
                 plugin.getCustomUIManager().openLanguageSelectorGUI(player);
-            } else if (slot == plugin.getCustomUIManager().getMenuSlot("player-dashboard", "operator", 33)
-                    && (player.isOp() || player.hasPermission("nexocustomores.admin"))) {
-                // Open Operator Center
-                plugin.getCustomUIManager().openOperatorControlGUI(player);
             } else if (slot == plugin.getCustomUIManager().getMenuSlot("player-dashboard", "close", 49)) {
                 // Close
                 player.closeInventory();
@@ -246,7 +242,7 @@ public class CustomGUIListener implements Listener {
             } else if (slot == plugin.getCustomUIManager().getMenuSlot("operator", "reload", 45)) {
                 // Reload all
                 plugin.reloadAllConfigurations();
-                player.sendMessage(Component.text("✔ NexoCustomOresX v2.0 configuration reloaded.", NamedTextColor.GREEN));
+                player.sendMessage(Component.text("✔ NexoCustomOresX v2.1 configuration reloaded.", NamedTextColor.GREEN));
                 player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.5f);
             } else if (slot == plugin.getCustomUIManager().getMenuSlot("operator", "close", 49)) {
                 player.closeInventory();

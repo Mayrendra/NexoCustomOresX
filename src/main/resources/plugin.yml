@@ -1,10 +1,13 @@
 name: NexoCustomOresX
-version: '2.0.0'
+version: '2.1.0'
 main: com.rendra.nexocustomoresx.NexoCustomOresX
 api-version: '1.21'
 author: Rendra
-description: NexoCustomOresX v2.0 - Five themed 5000x5000 ore worlds, 24-hour rotation/reset, English GUI, and paced Paper pre-generation.
+description: NexoCustomOresX v2.1 - Five themed 5000x5000 ore worlds, 24-hour rotation/reset, English GUI, and paced Paper pre-generation.
+loadbefore:
+  - Multiverse-Core
 softdepend:
+  - Multiverse-Core
   - WorldGuard
   - WorldEdit
   - Nexo
@@ -15,7 +18,7 @@ softdepend:
 commands:
   nexocustom:
     description: Operator command suite with security, vault, five-world reset/rotation, pre-generation, and ore management
-    aliases: [nc, nexoc, nexoadmin, nexuscustom]
+    aliases: [nc, nexoc, nexoadmin, nexuscustom, nexucustomores]
   customores:
     description: Player profile, ore field guide, world gateway, and palette selector
     permission: nexocustomores.player.use
@@ -56,3 +59,4 @@ permissions:
   nexocustomores.bypass.worldguard:
     description: Bypasses WorldGuard custom ore region restrictions
     default: op
+

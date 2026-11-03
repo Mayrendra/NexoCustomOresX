@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dedicated player command interface for NexoCustomOresX v2.0.
+ * Dedicated player command interface for NexoCustomOresX v2.1.
  * Opens In-Game RPG Profile & Custom GUI Dashboard (No Book UI).
  */
 public class CustomOresCommand implements CommandExecutor, TabCompleter {
@@ -43,13 +43,17 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 0) {
-            plugin.getCustomUIManager().openPlayerDashboard(player);
+            sendPlayerHelp(player);
             return true;
         }
 
         String sub = args[0].toLowerCase(Locale.ROOT);
 
         switch (sub) {
+            case "profile" -> {
+                plugin.getCustomUIManager().openPlayerDashboard(player);
+                return true;
+            }
             case "wiki" -> {
                 plugin.getCustomUIManager().openOresEncyclopediaGUI(player);
                 return true;
@@ -115,7 +119,7 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
             }
 
             default -> {
-                plugin.getCustomUIManager().openPlayerDashboard(player);
+                sendPlayerHelp(player);
                 return true;
             }
         }
@@ -132,7 +136,7 @@ public class CustomOresCommand implements CommandExecutor, TabCompleter {
         if (!(sender instanceof Player)) return List.of();
 
         if (args.length == 1) {
-            return filterPrefix(List.of("wiki", "worlds", "tp", "theme", "help"), args[0]);
+            return filterPrefix(List.of("profile", "wiki", "worlds", "tp", "theme", "help"), args[0]);
         }
 
         if (args.length == 2) {
